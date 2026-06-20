@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>海のいきもの 超巨大クロスワード（大学院・博士編 ②）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sea-deep:#082b3a; --sea:#10617a; --sea-soft:#5fb8c9;
+  --foam:#eef8f7; --line:#bcdfe2;
+  --sand:#ffe0a3; --sand-deep:#eab14a; --sand-ink:#7c5310;
+  --coral:#ff7350; --coral-deep:#cf4226;
+  --ink:#082b3a; --white:#fff; --correct:#1f9c75; --wrong:#e8503f;
+  --win:#1f6f86;
+  --cell:clamp(15px,1.7vw,22px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;}
+body{font-family:"Noto Sans JP",system-ui,sans-serif;color:var(--ink);line-height:1.5;
+  background:radial-gradient(1600px 800px at 50% -14%,#f0fbfa 0,transparent 55%),linear-gradient(180deg,#e3f3f3,#c7e6e8);
+  padding:14px 10px 30px;overflow-x:hidden;}
+.wrap{max-width:1280px;margin:0 auto;}
+header{text-align:center;margin-bottom:8px;}
+.eyebrow{font-family:"Kosugi Maru";letter-spacing:.15em;color:var(--sea);font-size:.74rem;margin:0 0 4px;}
+.homelink{display:inline-block;font-family:"Kosugi Maru";font-size:.82rem;color:var(--sea);text-decoration:none;background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;margin-bottom:8px;}
+.homelink:hover{background:#f1fbfb;}
+h1{font-family:"Mochiy Pop One";font-weight:400;color:var(--sea-deep);font-size:clamp(1.3rem,4.8vw,2.2rem);margin:0;text-shadow:0 2px 0 #fff;}
+h1 .ac{color:var(--coral);}
+h1 .grade{font-size:.55em;color:var(--sea);}
+.lead{font-family:"Kosugi Maru";color:#33606d;margin:6px auto 0;max-width:44em;font-size:.9rem;}
+.lead strong{color:var(--sand-ink);}
+
+/* toolbar */
+.toolbar{position:sticky;top:0;z-index:30;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;
+  padding:8px;margin:8px auto 0;background:rgba(231,245,245,.82);backdrop-filter:blur(6px);border-radius:14px;max-width:max-content;}
+.tbtn{font-family:"Kosugi Maru";font-size:.92rem;border:0;border-radius:999px;padding:9px 16px;cursor:pointer;
+  box-shadow:0 5px 12px -6px rgba(8,43,58,.5);transition:transform .06s,filter .1s;}
+.tbtn:active{transform:translateY(1px);}
+.tbtn.primary{background:var(--coral);color:#fff;}
+.tbtn.win{background:var(--win);color:#fff;}
+.tbtn.ghost{background:#fff;color:var(--sea);border:1.5px solid var(--line);box-shadow:none;}
+.tbtn.on{outline:2.5px solid var(--coral);}
+
+/* grid */
+.gridcard{position:relative;background:linear-gradient(160deg,#fff,#f2fbfb);border:1px solid var(--line);border-radius:14px;padding:10px;
+  box-shadow:0 16px 34px -22px rgba(8,43,58,.5);margin-top:10px;}
+.scroll{overflow:auto;max-width:100%;max-height:72vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;}
+.grid{position:relative;display:grid;gap:1.5px;width:max-content;margin:0 auto;
+  grid-template-columns:repeat(100,var(--cell));grid-template-rows:repeat(100,var(--cell));}
+.cell{position:relative;}
+.cell.block{background:transparent;}
+.cell.fill{background:#fff;border:1px solid #cfe6e8;border-radius:3px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-family:"Kosugi Maru";font-size:calc(var(--cell)*.58);color:var(--ink);user-select:none;
+  transition:background .1s,border-color .1s;}
+.cell.key{background:var(--sand);border-color:var(--sand-deep);}
+.cell.inword{background:#dff3f6;border-color:var(--sea-soft);}
+.cell.key.inword{background:#ffe7b4;}
+.cell.sel{border-color:var(--coral);border-width:2px;background:#fff1ec;}
+.cell.key.sel{background:#ffdca3;}
+.cell.correct{color:var(--correct);}
+.cell.wrong{color:var(--wrong);animation:sh .3s;}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.cell .num{position:absolute;top:-1px;left:1px;font-size:calc(var(--cell)*.33);color:#7da3ab;font-weight:700;line-height:1;font-family:"Noto Sans JP";}
+.cell.key .num{color:var(--sand-ink);}
+.cell .kbadge{position:absolute;bottom:-1px;right:1px;font-size:calc(var(--cell)*.4);color:var(--coral-deep);font-weight:700;line-height:1;font-family:"Noto Sans JP";}
+#entry{position:absolute;opacity:0;border:0;padding:0;margin:0;width:var(--cell);height:var(--cell);font-size:16px;background:transparent;caret-color:transparent;pointer-events:none;}
+
+/* collected keyword */
+.collect{margin:12px auto 0;background:#fffaf0;border:1px dashed var(--sand-deep);border-radius:13px;padding:10px;text-align:center;max-width:680px;}
+.collect .clabel{font-family:"Kosugi Maru";color:var(--sand-ink);font-size:.8rem;margin:0 0 8px;}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;}
+.slot{width:34px;height:40px;border-radius:8px;background:#fff;border:2px solid var(--sand-deep);display:flex;align-items:center;justify-content:center;
+  font-family:"Mochiy Pop One";font-size:1.15rem;color:var(--coral-deep);position:relative;}
+.slot .n{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font-size:.56rem;background:var(--sand-deep);color:#fff;border-radius:50%;width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-family:"Noto Sans JP";font-weight:700;}
+.slot.done{background:#fff2d4;animation:pp .25s;}
+@keyframes pp{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.msg{text-align:center;font-family:"Kosugi Maru";margin-top:10px;min-height:1.3em;color:var(--sea);font-size:.95rem;}
+.hint{text-align:center;font-family:"Kosugi Maru";color:#5a8893;font-size:.8rem;margin-top:6px;}
+
+/* ---------- floating windows ---------- */
+.fwin{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;
+  box-shadow:0 24px 50px -16px rgba(8,43,58,.55);display:none;flex-direction:column;overflow:hidden;}
+.fwin.show{display:flex;animation:wpop .16s ease-out;}
+@keyframes wpop{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}
+.fbar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(180deg,#16708a,#10617a);color:#fff;cursor:grab;touch-action:none;user-select:none;}
+.fbar:active{cursor:grabbing;}
+.fbar .ftitle{font-family:"Mochiy Pop One";font-weight:400;font-size:.92rem;flex:1;}
+.fbar .fbtns{display:flex;gap:6px;}
+.fbar button{border:0;background:rgba(255,255,255,.18);color:#fff;width:26px;height:26px;border-radius:7px;cursor:pointer;font-size:.9rem;font-family:"Noto Sans JP";line-height:1;}
+.fbar button:hover{background:rgba(255,255,255,.32);}
+.fbody{overflow:auto;padding:10px;}
+.fwin .fbody{flex:1 1 auto;min-height:0;}
+/* keyboard window: always translucent so cells/clues show through; opaque on interaction */
+#kbWin{opacity:.82;transition:opacity .15s;}
+#kbWin:hover,#kbWin.active{opacity:1;}
+/* clue window: long-press toggles translucent */
+#cluesWin.trans{opacity:.5;}
+.statusbar{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+.curclue{flex:1 1 auto;min-width:0;background:#eef9fb;border:1px solid var(--line);border-radius:10px;padding:7px 12px;font-family:"Kosugi Maru";font-size:.9rem;color:var(--ink);}
+.curclue .cdir{display:inline-block;background:var(--sea);color:#fff;border-radius:6px;font-size:.72rem;padding:1px 7px;margin-right:7px;font-family:"Mochiy Pop One";}
+.curclue .ctxt{color:#0c3a4a;}
+.progress{display:flex;align-items:center;gap:8px;flex:none;}
+.progress .pbar{width:120px;height:10px;background:#dceef1;border-radius:999px;overflow:hidden;border:1px solid var(--line);}
+.progress .pbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#33b5c4,#0c8aa0);transition:width .2s;}
+.progress .pct{font-family:"Kosugi Maru";font-size:.82rem;color:var(--sea);min-width:120px;}
+.fresize{position:absolute;right:1px;bottom:1px;width:20px;height:20px;cursor:nwse-resize;touch-action:none;z-index:6;
+  background:linear-gradient(135deg,transparent 45%,#9cc3cc 45%,#9cc3cc 58%,transparent 58%,transparent 70%,#9cc3cc 70%,#9cc3cc 83%,transparent 83%);border-bottom-right-radius:13px;}
+.fwin.min .fresize{display:none;}
+.zoomctl{position:absolute;top:18px;right:18px;z-index:8;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:999px;padding:3px 6px;box-shadow:0 5px 12px -6px rgba(8,43,58,.5);}
+.zoomctl button{border:0;background:#16708a;color:#fff;width:28px;height:28px;border-radius:50%;font-size:1.1rem;line-height:1;cursor:pointer;font-family:"Noto Sans JP";}
+.zoomctl button:active{transform:scale(.93);}
+.zoomctl .zlbl{font-family:"Kosugi Maru";font-size:.74rem;color:#16708a;min-width:40px;text-align:center;cursor:pointer;}
+.imewarn{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:200;display:none;max-width:94vw;
+  background:#fff3cd;border:1.5px solid #e0b94d;color:#7a5b00;border-radius:12px;padding:10px 14px;font-family:"Kosugi Maru";font-size:.85rem;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.4);align-items:center;gap:10px;line-height:1.5;}
+.imewarn.show{display:flex;}
+.imewarn b{color:#b3320b;}
+.imewarn button{border:0;background:#e0b94d;color:#5a4300;width:24px;height:24px;border-radius:50%;cursor:pointer;font-size:.9rem;flex:none;}
+
+/* clues window */
+#cluesWin{width:min(420px,92vw);height:min(54vh,520px);left:auto;right:18px;top:120px;}
+#cluesWin.min .fbody{display:none;}
+#cluesWin.min{height:auto!important;}
+#cluesWin .fbody{scroll-padding-top:58px;}
+.clues h2{font-family:"Mochiy Pop One";font-weight:400;font-size:.96rem;color:var(--sea);margin:2px 0 7px;display:flex;align-items:center;gap:7px;background:#fff;padding-bottom:4px;}
+.cluelist li{scroll-margin-top:58px;}
+.clues h2 .pin{width:30px;height:21px;border-radius:6px;background:var(--sea);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.74rem;font-family:"Kosugi Maru";}
+.cluelist{list-style:none;padding:0;margin:0 0 14px;}
+.cluelist li{padding:6px 8px;border-radius:8px;margin-bottom:2px;cursor:pointer;display:flex;gap:8px;align-items:baseline;font-size:.85rem;transition:background .1s;}
+.cluelist li:hover{background:#eef8f7;}
+.cluelist li.activeclue{background:#fff0e9;box-shadow:inset 0 0 0 1.5px var(--coral);}
+.cluelist li.solved{color:#a7c5c8;text-decoration:line-through;}
+.cnum{font-family:"Mochiy Pop One";color:var(--coral);min-width:1.7em;text-align:right;font-size:.82rem;}
+.cluesearch{position:sticky;top:0;display:flex;gap:6px;margin-bottom:8px;background:#fff;z-index:2;}
+.savestate{font-family:"Kosugi Maru";font-size:.78rem;color:#7da3ab;align-self:center;transition:color .2s;}
+.savestate.flash{color:var(--correct);}
+#kbWin.min .fbody{display:none;}
+#kbWin.min{height:auto!important;}
+.cluesearch input{flex:1;border:1.5px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.85rem;font-family:"Noto Sans JP";}
+
+/* keyboard window */
+#kbWin{width:min(360px,94vw);left:18px;bottom:18px;top:auto;}
+.kbmode{display:flex;gap:6px;margin-bottom:8px;justify-content:center;}
+.kbmode button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 0;font-family:"Kosugi Maru";font-size:.82rem;cursor:pointer;color:var(--sea);}
+.kbmode button.act{background:var(--sea);color:#fff;border-color:var(--sea);}
+/* gojuon */
+.kb{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;}
+.kb.dakuten{grid-template-columns:repeat(8,1fr);margin-top:6px;}
+.key{border:1px solid #c7e4e7;background:#fff;border-radius:8px;font-family:"Kosugi Maru";font-size:1rem;color:var(--ink);padding:9px 0;cursor:pointer;transition:transform .05s,background .1s;}
+.key:active{transform:scale(.92);background:var(--sea-soft);color:#fff;}
+.key.wide{grid-column:span 2;font-size:.9rem;}
+.key.act{background:var(--coral);color:#fff;}
+.key.ghost{visibility:hidden;}
+/* flick */
+.flick{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;}
+.fkey{position:relative;border:1px solid #c7e4e7;background:#fff;border-radius:11px;padding:12px 0 8px;cursor:pointer;
+  font-family:"Mochiy Pop One";font-weight:400;font-size:1.45rem;color:var(--ink);text-align:center;touch-action:none;user-select:none;transition:background .08s;}
+.fkey .sub{display:block;font-family:"Noto Sans JP";font-size:.56rem;color:#8aa9b0;margin-top:2px;letter-spacing:.05em;}
+.fkey:active,.fkey.pressing{background:#e6f6f8;}
+.fkey.func{font-size:1rem;font-family:"Kosugi Maru";color:var(--sea);}
+.flickrow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px;}
+.flickrow .fkey{font-size:1rem;font-family:"Kosugi Maru";color:var(--coral-deep);padding:11px 0;}
+/* flick guide */
+#guide{position:fixed;z-index:90;pointer-events:none;display:none;width:150px;height:150px;}
+#guide.show{display:block;}
+.gpad{position:absolute;width:46px;height:42px;display:flex;align-items:center;justify-content:center;border-radius:9px;
+  background:#0e5e76;color:#fff;font-family:"Mochiy Pop One";font-size:1.2rem;box-shadow:0 6px 14px -4px rgba(0,0,0,.4);}
+.gpad.c{left:52px;top:54px;}
+.gpad.u{left:52px;top:6px;}
+.gpad.d{left:52px;top:102px;}
+.gpad.l{left:4px;top:54px;}
+.gpad.r{left:100px;top:54px;}
+.gpad.active{background:var(--coral);transform:scale(1.12);}
+.gpad.empty{display:none;}
+
+/* win overlay */
+.overlay{position:fixed;inset:0;background:rgba(6,30,40,.58);display:none;align-items:center;justify-content:center;padding:20px;z-index:200;backdrop-filter:blur(3px);}
+.overlay.show{display:flex;animation:fd .25s;}
+@keyframes fd{from{opacity:0}to{opacity:1}}
+.card{background:linear-gradient(165deg,#fff,#eef9f9);border-radius:20px;padding:28px 24px;max-width:460px;text-align:center;box-shadow:0 30px 60px -20px rgba(6,30,40,.6);position:relative;overflow:hidden;}
+.card h3{font-family:"Mochiy Pop One";font-weight:400;color:var(--sea);margin:6px 0 2px;font-size:1.15rem;}
+.reveal{font-family:"Mochiy Pop One";font-size:1.7rem;color:var(--coral-deep);letter-spacing:.03em;margin:8px 0 2px;}
+.card .sub{font-family:"Mochiy Pop One";color:var(--sea-deep);font-size:1.02rem;margin:0 0 8px;}
+.card p{font-family:"Kosugi Maru";color:#33606d;margin:4px 0 16px;font-size:.9rem;}
+.bubbles span{position:absolute;bottom:-20px;border-radius:50%;background:rgba(95,184,201,.3);animation:rise linear infinite;}
+@keyframes rise{to{transform:translateY(-520px);opacity:0;}}
+.foot{text-align:center;margin-top:20px;color:#79a3ab;font-size:.74rem;font-family:"Kosugi Maru";}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a href="index.html" class="homelink">← トップ（難易度をえらぶ）</a>
+    <p class="eyebrow">いきものの ひみつを 読みとく</p>
+    <h1>海のいきもの <span class="ac">超巨大クロスワード</span> <span class="grade">大学院・博士編 ②</span></h1>
+    <p class="lead">分子系統・生物地球化学・深海生態まで含む問題です。100×100・全249問。<br>
+      <strong>正しくうめると、キーワードのマスが金色に浮かびます。</strong>番号順に読むと言葉が現れます。</p>
+  </header>
+
+  <div class="toolbar">
+    <button class="tbtn ghost on" id="t-clues">📖 問題</button>
+    <button class="tbtn ghost on" id="t-kb">⌨️ キーボード</button>
+    <button class="tbtn primary" id="check">こたえあわせ</button>
+    <button class="tbtn ghost" id="reset">さいしょから</button>
+    <button class="tbtn win" id="staff">こたえを見る</button>
+    <span class="savestate" id="saveState">じどう保存</span>
+  </div>
+
+  <div class="statusbar">
+    <div class="curclue" id="curclue"><span class="cdir">ヨコ</span><span class="ctxt">マスをタップして始めよう</span></div>
+    <div class="progress">
+      <div class="pbar"><i id="pfill"></i></div>
+      <span class="pct" id="pct">回答 0 / 0（0%）</span>
+    </div>
+  </div>
+
+  <div class="gridcard">
+    <div class="zoomctl">
+      <button id="zoomOut" title="縮小" aria-label="縮小">−</button>
+      <span class="zlbl" id="zoomLbl" title="リセット">100%</span>
+      <button id="zoomIn" title="拡大" aria-label="拡大">＋</button>
+    </div>
+    <div class="scroll" id="scroll">
+      <div class="grid" id="grid"><input id="entry" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="文字入力"></div>
+    </div>
+  </div>
+
+  <div class="collect">
+    <p class="clabel">あつめた もじ（①→…）</p>
+    <div class="slots" id="slots"></div>
+  </div>
+  <p class="msg" id="msg"></p>
+  <p class="hint">マスや問題をタップすると単語が光ります。ローマ字でそのまま入力できます（A→ア、KA→カ）。とちゅうでやめても自動で保存されます。</p>
+  <p class="foot">海のいきもの クロスワード ・ 100×100／全249問</p>
+</div>
+
+<!-- 問題ウィンドウ -->
+<div class="fwin show" id="cluesWin">
+  <div class="fbar" id="cluesBar">
+    <span class="ftitle">📖 問題</span>
+    <div class="fbtns"><button id="cluesMin" title="たたむ">—</button><button id="cluesClose" title="閉じる">✕</button></div>
+  </div>
+  <div class="fbody clues">
+    <div class="cluesearch"><input id="clueFilter" placeholder="語をしぼりこむ（例：シンカイ）"></div>
+    <h2><span class="pin">ヨコ</span>よこのカギ</h2>
+    <ul class="cluelist" id="across"></ul>
+    <h2><span class="pin">タテ</span>たてのカギ</h2>
+    <ul class="cluelist" id="down"></ul>
+  </div>
+  <div class="fresize" id="cluesResize"></div>
+</div>
+
+<!-- キーボードウィンドウ -->
+<div class="fwin show" id="kbWin">
+  <div class="fbar" id="kbBar">
+    <span class="ftitle">⌨️ キーボード</span>
+    <div class="fbtns"><button id="kbMin" title="たたむ">—</button><button id="kbClose" title="閉じる">✕</button></div>
+  </div>
+  <div class="fbody">
+    <div class="kbmode">
+      <button id="mode-flick">フリック</button>
+      <button id="mode-goju">50音</button>
+    </div>
+    <div id="flickWrap">
+      <div class="flick" id="flick"></div>
+      <div class="flickrow" id="flickFns"></div>
+    </div>
+    <div id="gojuWrap" style="display:none">
+      <div class="kb" id="kb-main"></div>
+      <div class="kb dakuten" id="kb-extra"></div>
+    </div>
+  </div>
+  <div class="fresize" id="kbResize"></div>
+</div>
+
+<div class="imewarn" id="imeWarn">
+  <span>日本語入力（かな）がオンのようです。すぐに文字を出すには <b>半角英数（A）</b> に切り替えてください。<br>Windows：<b>半角/全角</b>キー ／ Mac：<b>英数</b>キー。（画面のキーボードでも入力できます）</span>
+  <button id="imeClose" title="閉じる">✕</button>
+</div>
+
+<div id="guide">
+  <div class="gpad u"></div><div class="gpad l"></div><div class="gpad c"></div><div class="gpad r"></div><div class="gpad d"></div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="card">
+    <div class="bubbles" id="bubbles"></div>
+    <div style="font-size:1.9rem">🐬🦈🐟🌊</div>
+    <h3>全249問クリア！圧巻、おみごと</h3>
+    <div class="reveal" id="revealWord">ケイトウチリガク</div>
+    <div class="sub">＝ 系統地理学（けいとうちりがく）</div>
+    <p>系統と分布を結びつけ、生命の歴史を読み解く学問。</p>
+    <button class="tbtn primary" id="again">もういちど あそぶ</button>
+  </div>
+</div>
+
+<script>
+const DATA = {"rows": 100, "cols": 100, "cells": [{"r": 0, "c": 88, "ch": "ラ", "num": 1, "key": null}, {"r": 1, "c": 85, "ch": "ウ", "num": 2, "key": null}, {"r": 1, "c": 88, "ch": "ッ", "num": null, "key": null}, {"r": 2, "c": 83, "ch": "キ", "num": 3, "key": null}, {"r": 2, "c": 85, "ch": "ミ", "num": 4, "key": null}, {"r": 2, "c": 86, "ch": "ズ", "num": null, "key": null}, {"r": 2, "c": 87, "ch": "ダ", "num": null, "key": null}, {"r": 2, "c": 88, "ch": "コ", "num": null, "key": null}, {"r": 3, "c": 83, "ch": "ー", "num": null, "key": null}, {"r": 3, "c": 85, "ch": "ガ", "num": null, "key": null}, {"r": 4, "c": 83, "ch": "ス", "num": 5, "key": null}, {"r": 4, "c": 84, "ch": "ナ", "num": null, "key": null}, {"r": 4, "c": 85, "ch": "メ", "num": null, "key": null}, {"r": 4, "c": 86, "ch": "リ", "num": null, "key": null}, {"r": 5, "c": 83, "ch": "ト", "num": null, "key": null}, {"r": 6, "c": 83, "ch": "ー", "num": null, "key": null}, {"r": 7, "c": 82, "ch": "ア", "num": 6, "key": null}, {"r": 7, "c": 83, "ch": "ン", "num": null, "key": null}, {"r": 7, "c": 84, "ch": "モ", "num": null, "key": null}, {"r": 7, "c": 85, "ch": "ナ", "num": null, "key": null}, {"r": 7, "c": 86, "ch": "イ", "num": 7, "key": 2}, {"r": 7, "c": 87, "ch": "ト", "num": null, "key": null}, {"r": 8, "c": 79, "ch": "イ", "num": 8, "key": null}, {"r": 8, "c": 82, "ch": "ミ", "num": null, "key": null}, {"r": 8, "c": 86, "ch": "ッ", "num": null, "key": null}, {"r": 9, "c": 79, "ch": "チ", "num": null, "key": null}, {"r": 9, "c": 81, "ch": "ゲ", "num": 9, "key": null}, {"r": 9, "c": 82, "ch": "ノ", "num": null, "key": null}, {"r": 9, "c": 83, "ch": "ム", "num": null, "key": null}, {"r": 9, "c": 86, "ch": "カ", "num": 10, "key": null}, {"r": 9, "c": 87, "ch": "イ", "num": null, "key": null}, {"r": 9, "c": 88, "ch": "メ", "num": null, "key": null}, {"r": 9, "c": 89, "ch": "ン", "num": null, "key": null}, {"r": 10, "c": 75, "ch": "ニ", "num": 11, "key": null}, {"r": 10, "c": 79, "ch": "ジ", "num": null, "key": null}, {"r": 10, "c": 82, "ch": "サ", "num": null, "key": null}, {"r": 10, "c": 86, "ch": "ク", "num": null, "key": null}, {"r": 11, "c": 75, "ch": "ッ", "num": null, "key": null}, {"r": 11, "c": 77, "ch": "ヨ", "num": 12, "key": null}, {"r": 11, "c": 79, "ch": "セ", "num": 13, "key": null}, {"r": 11, "c": 80, "ch": "イ", "num": null, "key": null}, {"r": 11, "c": 81, "ch": "サ", "num": null, "key": null}, {"r": 11, "c": 82, "ch": "ン", "num": null, "key": null}, {"r": 11, "c": 83, "ch": "シ", "num": 14, "key": null}, {"r": 11, "c": 84, "ch": "ャ", "num": null, "key": null}, {"r": 12, "c": 74, "ch": "ハ", "num": 15, "key": null}, {"r": 12, "c": 75, "ch": "チ", "num": null, "key": 5}, {"r": 12, "c": 76, "ch": "ュ", "num": null, "key": null}, {"r": 12, "c": 77, "ch": "ウ", "num": null, "key": 4}, {"r": 12, "c": 78, "ch": "ル", "num": null, "key": null}, {"r": 12, "c": 79, "ch": "イ", "num": null, "key": null}, {"r": 12, "c": 83, "ch": "ュ", "num": null, "key": null}, {"r": 12, "c": 86, "ch": "グ", "num": 16, "key": null}, {"r": 13, "c": 77, "ch": "ゾ", "num": null, "key": null}, {"r": 13, "c": 79, "ch": "サ", "num": 17, "key": null}, {"r": 13, "c": 80, "ch": "ン", "num": null, "key": null}, {"r": 13, "c": 81, "ch": "ゴ", "num": null, "key": null}, {"r": 13, "c": 83, "ch": "ブ", "num": null, "key": null}, {"r": 13, "c": 86, "ch": "ン", "num": null, "key": null}, {"r": 14, "c": 73, "ch": "ブ", "num": 18, "key": null}, {"r": 14, "c": 75, "ch": "フ", "num": 19, "key": null}, {"r": 14, "c": 77, "ch": "ン", "num": null, "key": null}, {"r": 14, "c": 79, "ch": "ン", "num": null, "key": null}, {"r": 14, "c": 82, "ch": "タ", "num": 20, "key": null}, {"r": 14, "c": 83, "ch": "ン", "num": null, "key": null}, {"r": 14, "c": 84, "ch": "パ", "num": null, "key": null}, {"r": 14, "c": 85, "ch": "ク", "num": null, "key": null}, {"r": 14, "c": 86, "ch": "シ", "num": null, "key": null}, {"r": 14, "c": 87, "ch": "ツ", "num": null, "key": null}, {"r": 15, "c": 70, "ch": "レ", "num": 21, "key": null}, {"r": 15, "c": 73, "ch": "ン", "num": null, "key": null}, {"r": 15, "c": 75, "ch": "ジ", "num": null, "key": null}, {"r": 15, "c": 77, "ch": "サ", "num": 22, "key": null}, {"r": 15, "c": 78, "ch": "メ", "num": null, "key": null}, {"r": 15, "c": 83, "ch": "カ", "num": null, "key": null}, {"r": 15, "c": 86, "ch": "ュ", "num": null, "key": null}, {"r": 15, "c": 89, "ch": "ナ", "num": 23, "key": null}, {"r": 15, "c": 90, "ch": "マ", "num": null, "key": null}, {"r": 15, "c": 91, "ch": "ズ", "num": null, "key": null}, {"r": 16, "c": 70, "ch": "イ", "num": 24, "key": null}, {"r": 16, "c": 71, "ch": "デ", "num": null, "key": null}, {"r": 16, "c": 72, "ch": "ン", "num": null, "key": null}, {"r": 16, "c": 73, "ch": "シ", "num": null, "key": null}, {"r": 16, "c": 74, "ch": "ハ", "num": null, "key": null}, {"r": 16, "c": 75, "ch": "ツ", "num": null, "key": null}, {"r": 16, "c": 76, "ch": "ゲ", "num": null, "key": null}, {"r": 16, "c": 77, "ch": "ン", "num": null, "key": null}, {"r": 16, "c": 86, "ch": "ウ", "num": 25, "key": null}, {"r": 16, "c": 87, "ch": "バ", "num": null, "key": null}, {"r": 16, "c": 88, "ch": "ザ", "num": null, "key": null}, {"r": 16, "c": 89, "ch": "メ", "num": null, "key": null}, {"r": 17, "c": 68, "ch": "タ", "num": 26, "key": null}, {"r": 17, "c": 70, "ch": "ス", "num": null, "key": null}, {"r": 17, "c": 73, "ch": "ト", "num": null, "key": null}, {"r": 17, "c": 75, "ch": "ボ", "num": null, "key": null}, {"r": 17, "c": 77, "ch": "ソ", "num": 27, "key": null}, {"r": 17, "c": 78, "ch": "セ", "num": null, "key": null}, {"r": 17, "c": 79, "ch": "ン", "num": null, "key": null}, {"r": 17, "c": 89, "ch": "ク", "num": null, "key": null}, {"r": 17, "c": 91, "ch": "デ", "num": 28, "key": null}, {"r": 17, "c": 93, "ch": "ヘ", "num": 29, "key": null}, {"r": 18, "c": 65, "ch": "チ", "num": 30, "key": null}, {"r": 18, "c": 66, "ch": "ッ", "num": null, "key": null}, {"r": 18, "c": 67, "ch": "ソ", "num": null, "key": null}, {"r": 18, "c": 68, "ch": "コ", "num": null, "key": null}, {"r": 18, "c": 69, "ch": "テ", "num": null, "key": null}, {"r": 18, "c": 70, "ch": "イ", "num": null, "key": null}, {"r": 18, "c": 73, "ch": "ケ", "num": null, "key": 1}, {"r": 18, "c": 85, "ch": "ブ", "num": 31, "key": null}, {"r": 18, "c": 86, "ch": "ッ", "num": null, "key": null}, {"r": 18, "c": 87, "ch": "シ", "num": 32, "key": null}, {"r": 18, "c": 88, "ch": "ツ", "num": null, "key": null}, {"r": 18, "c": 89, "ch": "ジ", "num": null, "key": null}, {"r": 18, "c": 90, "ch": "ュ", "num": null, "key": null}, {"r": 18, "c": 91, "ch": "ン", "num": null, "key": null}, {"r": 18, "c": 92, "ch": "カ", "num": null, "key": null}, {"r": 18, "c": 93, "ch": "ン", "num": null, "key": null}, {"r": 19, "c": 70, "ch": "ユ", "num": null, "key": null}, {"r": 19, "c": 73, "ch": "イ", "num": 33, "key": null}, {"r": 19, "c": 74, "ch": "デ", "num": null, "key": null}, {"r": 19, "c": 75, "ch": "ン", "num": null, "key": null}, {"r": 19, "c": 76, "ch": "シ", "num": 34, "key": null}, {"r": 19, "c": 87, "ch": "ラ", "num": null, "key": null}, {"r": 19, "c": 89, "ch": "ウ", "num": null, "key": null}, {"r": 19, "c": 91, "ch": "キ", "num": null, "key": null}, {"r": 19, "c": 93, "ch": "タ", "num": 35, "key": null}, {"r": 19, "c": 94, "ch": "カ", "num": null, "key": null}, {"r": 19, "c": 95, "ch": "ア", "num": null, "key": null}, {"r": 19, "c": 96, "ch": "シ", "num": null, "key": null}, {"r": 19, "c": 97, "ch": "ガ", "num": null, "key": null}, {"r": 19, "c": 98, "ch": "ニ", "num": null, "key": null}, {"r": 20, "c": 64, "ch": "キ", "num": 36, "key": null}, {"r": 20, "c": 70, "ch": "ウ", "num": null, "key": null}, {"r": 20, "c": 76, "ch": "ロ", "num": null, "key": null}, {"r": 20, "c": 87, "ch": "ス", "num": null, "key": null}, {"r": 20, "c": 89, "ch": "オ", "num": null, "key": null}, {"r": 20, "c": 91, "ch": "ジ", "num": null, "key": null}, {"r": 20, "c": 93, "ch": "イ", "num": null, "key": null}, {"r": 21, "c": 64, "ch": "ョ", "num": null, "key": null}, {"r": 21, "c": 66, "ch": "シ", "num": 37, "key": null}, {"r": 21, "c": 67, "ch": "ョ", "num": null, "key": null}, {"r": 21, "c": 68, "ch": "ウ", "num": null, "key": null}, {"r": 21, "c": 69, "ch": "ヒ", "num": null, "key": null}, {"r": 21, "c": 70, "ch": "シ", "num": null, "key": null}, {"r": 21, "c": 71, "ch": "ャ", "num": null, "key": null}, {"r": 21, "c": 76, "ch": "ナ", "num": 38, "key": null}, {"r": 21, "c": 77, "ch": "マ", "num": null, "key": null}, {"r": 21, "c": 78, "ch": "コ", "num": null, "key": null}, {"r": 21, "c": 91, "ch": "ュ", "num": null, "key": null}, {"r": 21, "c": 94, "ch": "セ", "num": 39, "key": null}, {"r": 22, "c": 64, "ch": "ウ", "num": null, "key": null}, {"r": 22, "c": 66, "ch": "ヒ", "num": null, "key": null}, {"r": 22, "c": 70, "ch": "ュ", "num": null, "key": null}, {"r": 22, "c": 76, "ch": "ガ", "num": null, "key": null}, {"r": 22, "c": 89, "ch": "カ", "num": 40, "key": null}, {"r": 22, "c": 90, "ch": "イ", "num": null, "key": null}, {"r": 22, "c": 91, "ch": "ヨ", "num": null, "key": null}, {"r": 22, "c": 92, "ch": "ウ", "num": null, "key": null}, {"r": 22, "c": 93, "ch": "タ", "num": null, "key": null}, {"r": 22, "c": 94, "ch": "イ", "num": null, "key": null}, {"r": 22, "c": 95, "ch": "ジ", "num": null, "key": null}, {"r": 22, "c": 96, "ch": "ュ", "num": null, "key": null}, {"r": 22, "c": 97, "ch": "ン", "num": null, "key": null}, {"r": 22, "c": 98, "ch": "カ", "num": 41, "key": null}, {"r": 22, "c": 99, "ch": "ン", "num": null, "key": null}, {"r": 23, "c": 64, "ch": "セ", "num": null, "key": null}, {"r": 23, "c": 66, "ch": "ョ", "num": null, "key": null}, {"r": 23, "c": 70, "ch": "ツ", "num": null, "key": null}, {"r": 23, "c": 76, "ch": "ス", "num": null, "key": null}, {"r": 23, "c": 89, "ch": "ン", "num": null, "key": null}, {"r": 23, "c": 91, "ch": "ウ", "num": null, "key": null}, {"r": 23, "c": 94, "ch": "ブ", "num": null, "key": null}, {"r": 23, "c": 98, "ch": "メ", "num": null, "key": null}, {"r": 24, "c": 63, "ch": "ヘ", "num": 42, "key": null}, {"r": 24, "c": 64, "ch": "イ", "num": null, "key": null}, {"r": 24, "c": 65, "ch": "コ", "num": null, "key": null}, {"r": 24, "c": 66, "ch": "ウ", "num": null, "key": null}, {"r": 24, "c": 67, "ch": "ホ", "num": null, "key": null}, {"r": 24, "c": 68, "ch": "ウ", "num": 43, "key": null}, {"r": 24, "c": 72, "ch": "セ", "num": 44, "key": null}, {"r": 24, "c": 73, "ch": "イ", "num": 45, "key": null}, {"r": 24, "c": 74, "ch": "シ", "num": null, "key": null}, {"r": 24, "c": 75, "ch": "ョ", "num": null, "key": null}, {"r": 24, "c": 76, "ch": "ク", "num": null, "key": 8}, {"r": 24, "c": 77, "ch": "カ", "num": null, "key": null}, {"r": 24, "c": 78, "ch": "ク", "num": 46, "key": null}, {"r": 24, "c": 79, "ch": "リ", "num": null, "key": null}, {"r": 24, "c": 89, "ch": "ケ", "num": null, "key": null}, {"r": 24, "c": 94, "ch": "ツ", "num": null, "key": null}, {"r": 25, "c": 63, "ch": "ン", "num": null, "key": null}, {"r": 25, "c": 66, "ch": "シ", "num": null, "key": null}, {"r": 25, "c": 68, "ch": "ミ", "num": null, "key": null}, {"r": 25, "c": 70, "ch": "ロ", "num": 47, "key": null}, {"r": 25, "c": 73, "ch": "ル", "num": null, "key": null}, {"r": 25, "c": 76, "ch": "ジ", "num": null, "key": null}, {"r": 25, "c": 78, "ch": "ジ", "num": null, "key": null}, {"r": 25, "c": 85, "ch": "ニ", "num": 48, "key": null}, {"r": 25, "c": 86, "ch": "チ", "num": null, "key": null}, {"r": 25, "c": 87, "ch": "ジ", "num": null, "key": null}, {"r": 25, "c": 88, "ch": "セ", "num": null, "key": null}, {"r": 25, "c": 89, "ch": "イ", "num": null, "key": null}, {"r": 25, "c": 90, "ch": "サ", "num": null, "key": null}, {"r": 25, "c": 91, "ch": "ン", "num": null, "key": null}, {"r": 25, "c": 94, "ch": "ハ", "num": 49, "key": null}, {"r": 25, "c": 95, "ch": "オ", "num": null, "key": null}, {"r": 25, "c": 96, "ch": "リ", "num": null, "key": null}, {"r": 25, "c": 97, "ch": "ム", "num": null, "key": null}, {"r": 25, "c": 98, "ch": "シ", "num": null, "key": null}, {"r": 26, "c": 63, "ch": "ケ", "num": null, "key": null}, {"r": 26, "c": 66, "ch": "ュ", "num": null, "key": null}, {"r": 26, "c": 68, "ch": "シ", "num": null, "key": null}, {"r": 26, "c": 70, "ch": "レ", "num": null, "key": null}, {"r": 26, "c": 73, "ch": "カ", "num": null, "key": null}, {"r": 26, "c": 76, "ch": "ラ", "num": null, "key": null}, {"r": 26, "c": 78, "ch": "ラ", "num": null, "key": null}, {"r": 26, "c": 89, "ch": "ド", "num": null, "key": null}, {"r": 26, "c": 94, "ch": "ッ", "num": null, "key": null}, {"r": 27, "c": 61, "ch": "デ", "num": 50, "key": null}, {"r": 27, "c": 63, "ch": "イ", "num": 51, "key": null}, {"r": 27, "c": 64, "ch": "カ", "num": null, "key": null}, {"r": 27, "c": 68, "ch": "ダ", "num": null, "key": null}, {"r": 27, "c": 70, "ch": "ン", "num": null, "key": null}, {"r": 27, "c": 72, "ch": "コ", "num": 52, "key": null}, {"r": 27, "c": 74, "ch": "ペ", "num": 53, "key": null}, {"r": 27, "c": 89, "ch": "ウ", "num": null, "key": null}, {"r": 27, "c": 92, "ch": "バ", "num": 54, "key": null}, {"r": 27, "c": 93, "ch": "ー", "num": null, "key": null}, {"r": 27, "c": 94, "ch": "コ", "num": null, "key": null}, {"r": 27, "c": 95, "ch": "ー", "num": null, "key": null}, {"r": 27, "c": 96, "ch": "デ", "num": null, "key": null}, {"r": 27, "c": 97, "ch": "ィ", "num": null, "key": null}, {"r": 27, "c": 98, "ch": "ン", "num": null, "key": null}, {"r": 27, "c": 99, "ch": "グ", "num": null, "key": null}, {"r": 28, "c": 61, "ch": "オ", "num": null, "key": null}, {"r": 28, "c": 63, "ch": "ド", "num": null, "key": null}, {"r": 28, "c": 70, "ch": "チ", "num": 55, "key": null}, {"r": 28, "c": 71, "ch": "ョ", "num": null, "key": null}, {"r": 28, "c": 72, "ch": "ウ", "num": null, "key": null}, {"r": 28, "c": 73, "ch": "チ", "num": null, "key": null}, {"r": 28, "c": 74, "ch": "ン", "num": null, "key": null}, {"r": 28, "c": 75, "ch": "ア", "num": null, "key": null}, {"r": 28, "c": 76, "ch": "ン", "num": null, "key": null}, {"r": 28, "c": 77, "ch": "コ", "num": 56, "key": null}, {"r": 28, "c": 78, "ch": "ウ", "num": null, "key": null}, {"r": 28, "c": 89, "ch": "ブ", "num": null, "key": null}, {"r": 28, "c": 94, "ch": "ウ", "num": null, "key": null}, {"r": 29, "c": 59, "ch": "カ", "num": 57, "key": null}, {"r": 29, "c": 60, "ch": "ン", "num": null, "key": null}, {"r": 29, "c": 61, "ch": "キ", "num": null, "key": null}, {"r": 29, "c": 62, "ch": "ョ", "num": null, "key": null}, {"r": 29, "c": 63, "ch": "ウ", "num": null, "key": null}, {"r": 29, "c": 64, "ch": "デ", "num": null, "key": null}, {"r": 29, "c": 65, "ch": "ィ", "num": null, "key": null}, {"r": 29, "c": 66, "ch": "ー", "num": null, "key": null}, {"r": 29, "c": 67, "ch": "エ", "num": 58, "key": null}, {"r": 29, "c": 68, "ch": "ヌ", "num": null, "key": null}, {"r": 29, "c": 69, "ch": "エ", "num": null, "key": null}, {"r": 29, "c": 70, "ch": "ー", "num": null, "key": null}, {"r": 29, "c": 72, "ch": "カ", "num": null, "key": null}, {"r": 29, "c": 74, "ch": "ギ", "num": null, "key": null}, {"r": 29, "c": 77, "ch": "ノ", "num": null, "key": null}, {"r": 29, "c": 89, "ch": "ツ", "num": null, "key": null}, {"r": 30, "c": 59, "ch": "ガ", "num": null, "key": null}, {"r": 30, "c": 61, "ch": "シ", "num": null, "key": null}, {"r": 30, "c": 63, "ch": "ブ", "num": null, "key": null}, {"r": 30, "c": 67, "ch": "ル", "num": null, "key": null}, {"r": 30, "c": 70, "ch": "ニ", "num": null, "key": null}, {"r": 30, "c": 72, "ch": "ク", "num": null, "key": null}, {"r": 30, "c": 74, "ch": "ン", "num": null, "key": null}, {"r": 30, "c": 77, "ch": "ド", "num": null, "key": null}, {"r": 31, "c": 56, "ch": "ア", "num": 59, "key": null}, {"r": 31, "c": 59, "ch": "ク", "num": null, "key": null}, {"r": 31, "c": 61, "ch": "リ", "num": null, "key": null}, {"r": 31, "c": 63, "ch": "ツ", "num": null, "key": null}, {"r": 31, "c": 67, "ch": "ニ", "num": null, "key": null}, {"r": 31, "c": 72, "ch": "ル", "num": null, "key": null}, {"r": 31, "c": 76, "ch": "ジ", "num": 60, "key": null}, {"r": 31, "c": 77, "ch": "ン", "num": null, "key": null}, {"r": 31, "c": 78, "ch": "ベ", "num": null, "key": null}, {"r": 31, "c": 79, "ch": "エ", "num": 61, "key": null}, {"r": 31, "c": 80, "ch": "ザ", "num": null, "key": null}, {"r": 31, "c": 81, "ch": "メ", "num": 62, "key": null}, {"r": 32, "c": 56, "ch": "マ", "num": null, "key": null}, {"r": 32, "c": 59, "ch": "ゴ", "num": null, "key": null}, {"r": 32, "c": 61, "ch": "ボ", "num": null, "key": null}, {"r": 32, "c": 67, "ch": "ー", "num": null, "key": null}, {"r": 32, "c": 69, "ch": "ネ", "num": 63, "key": null}, {"r": 32, "c": 70, "ch": "ツ", "num": null, "key": null}, {"r": 32, "c": 71, "ch": "ス", "num": 64, "key": null}, {"r": 32, "c": 72, "ch": "イ", "num": null, "key": null}, {"r": 32, "c": 73, "ch": "コ", "num": 65, "key": null}, {"r": 32, "c": 74, "ch": "ウ", "num": null, "key": null}, {"r": 32, "c": 77, "ch": "ト", "num": null, "key": null}, {"r": 32, "c": 79, "ch": "ラ", "num": null, "key": null}, {"r": 32, "c": 81, "ch": "ダ", "num": null, "key": null}, {"r": 32, "c": 84, "ch": "ヨ", "num": 66, "key": null}, {"r": 33, "c": 53, "ch": "シ", "num": 67, "key": null}, {"r": 33, "c": 54, "ch": "ョ", "num": null, "key": null}, {"r": 33, "c": 55, "ch": "ク", "num": null, "key": null}, {"r": 33, "c": 56, "ch": "モ", "num": null, "key": null}, {"r": 33, "c": 57, "ch": "ツ", "num": null, "key": null}, {"r": 33, "c": 58, "ch": "モ", "num": null, "key": null}, {"r": 33, "c": 59, "ch": "ウ", "num": null, "key": null}, {"r": 33, "c": 67, "ch": "ニ", "num": null, "key": null}, {"r": 33, "c": 69, "ch": "ク", "num": null, "key": null}, {"r": 33, "c": 71, "ch": "イ", "num": null, "key": null}, {"r": 33, "c": 73, "ch": "ウ", "num": null, "key": null}, {"r": 33, "c": 81, "ch": "カ", "num": 68, "key": null}, {"r": 33, "c": 82, "ch": "イ", "num": 69, "key": null}, {"r": 33, "c": 83, "ch": "ユ", "num": null, "key": null}, {"r": 33, "c": 84, "ch": "ウ", "num": null, "key": null}, {"r": 34, "c": 59, "ch": "セ", "num": 70, "key": null}, {"r": 34, "c": 60, "ch": "イ", "num": null, "key": null}, {"r": 34, "c": 61, "ch": "ウ", "num": 71, "key": null}, {"r": 34, "c": 62, "ch": "チ", "num": null, "key": null}, {"r": 34, "c": 67, "ch": "ョ", "num": null, "key": null}, {"r": 34, "c": 69, "ch": "ト", "num": null, "key": null}, {"r": 34, "c": 71, "ch": "オ", "num": null, "key": null}, {"r": 34, "c": 73, "ch": "コ", "num": 72, "key": null}, {"r": 34, "c": 74, "ch": "ウ", "num": null, "key": null}, {"r": 34, "c": 75, "ch": "モ", "num": 73, "key": null}, {"r": 34, "c": 76, "ch": "リ", "num": null, "key": null}, {"r": 34, "c": 77, "ch": "ダ", "num": 74, "key": null}, {"r": 34, "c": 78, "ch": "コ", "num": null, "key": null}, {"r": 34, "c": 82, "ch": "ソ", "num": null, "key": null}, {"r": 34, "c": 84, "ch": "シ", "num": 75, "key": null}, {"r": 34, "c": 85, "ch": "ー", "num": null, "key": null}, {"r": 34, "c": 86, "ch": "ラ", "num": null, "key": null}, {"r": 34, "c": 87, "ch": "カ", "num": 76, "key": null}, {"r": 34, "c": 88, "ch": "ン", "num": null, "key": null}, {"r": 34, "c": 89, "ch": "ス", "num": null, "key": null}, {"r": 35, "c": 54, "ch": "エ", "num": 77, "key": null}, {"r": 35, "c": 55, "ch": "ン", "num": null, "key": null}, {"r": 35, "c": 56, "ch": "キ", "num": null, "key": null}, {"r": 35, "c": 57, "ch": "ド", "num": null, "key": null}, {"r": 35, "c": 58, "ch": "セ", "num": null, "key": null}, {"r": 35, "c": 59, "ch": "イ", "num": null, "key": null}, {"r": 35, "c": 61, "ch": "ニ", "num": null, "key": null}, {"r": 35, "c": 69, "ch": "ン", "num": null, "key": null}, {"r": 35, "c": 71, "ch": "ン", "num": null, "key": null}, {"r": 35, "c": 73, "ch": "ツ", "num": null, "key": null}, {"r": 35, "c": 75, "ch": "バ", "num": null, "key": null}, {"r": 35, "c": 77, "ch": "ッ", "num": null, "key": null}, {"r": 35, "c": 82, "ch": "ギ", "num": null, "key": null}, {"r": 35, "c": 84, "ch": "ョ", "num": null, "key": null}, {"r": 35, "c": 87, "ch": "ガ", "num": null, "key": null}, {"r": 36, "c": 46, "ch": "マ", "num": 78, "key": null}, {"r": 36, "c": 53, "ch": "ザ", "num": 79, "key": null}, {"r": 36, "c": 59, "ch": "サ", "num": null, "key": null}, {"r": 36, "c": 71, "ch": "ヤ", "num": null, "key": null}, {"r": 36, "c": 73, "ch": "ギ", "num": null, "key": null}, {"r": 36, "c": 77, "ch": "チ", "num": null, "key": null}, {"r": 36, "c": 80, "ch": "テ", "num": 80, "key": null}, {"r": 36, "c": 82, "ch": "ン", "num": null, "key": null}, {"r": 36, "c": 84, "ch": "ウ", "num": null, "key": null}, {"r": 36, "c": 87, "ch": "ク", "num": null, "key": null}, {"r": 37, "c": 44, "ch": "プ", "num": 81, "key": null}, {"r": 37, "c": 45, "ch": "ラ", "num": null, "key": null}, {"r": 37, "c": 46, "ch": "ン", "num": null, "key": null}, {"r": 37, "c": 47, "ch": "ク", "num": null, "key": null}, {"r": 37, "c": 48, "ch": "ト", "num": 82, "key": 3}, {"r": 37, "c": 49, "ch": "ン", "num": null, "key": null}, {"r": 37, "c": 53, "ch": "ト", "num": null, "key": null}, {"r": 37, "c": 58, "ch": "ナ", "num": 83, "key": null}, {"r": 37, "c": 59, "ch": "イ", "num": null, "key": null}, {"r": 37, "c": 60, "ch": "コ", "num": null, "key": null}, {"r": 37, "c": 61, "ch": "ツ", "num": null, "key": null}, {"r": 37, "c": 62, "ch": "カ", "num": null, "key": null}, {"r": 37, "c": 63, "ch": "ク", "num": null, "key": null}, {"r": 37, "c": 71, "ch": "ク", "num": null, "key": null}, {"r": 37, "c": 73, "ch": "ョ", "num": null, "key": null}, {"r": 37, "c": 76, "ch": "ハ", "num": 84, "key": null}, {"r": 37, "c": 77, "ch": "ッ", "num": null, "key": null}, {"r": 37, "c": 78, "ch": "コ", "num": null, "key": null}, {"r": 37, "c": 79, "ch": "ウ", "num": null, "key": null}, {"r": 37, "c": 80, "ch": "キ", "num": null, "key": null}, {"r": 37, "c": 82, "ch": "チ", "num": null, "key": null}, {"r": 37, "c": 87, "ch": "ゴ", "num": null, "key": null}, {"r": 38, "c": 46, "ch": "タ", "num": null, "key": null}, {"r": 38, "c": 48, "ch": "ラ", "num": null, "key": null}, {"r": 38, "c": 50, "ch": "エ", "num": 85, "key": null}, {"r": 38, "c": 51, "ch": "ン", "num": null, "key": null}, {"r": 38, "c": 52, "ch": "モ", "num": null, "key": null}, {"r": 38, "c": 53, "ch": "ウ", "num": null, "key": null}, {"r": 38, "c": 54, "ch": "チ", "num": null, "key": null}, {"r": 38, "c": 55, "ch": "ュ", "num": null, "key": null}, {"r": 38, "c": 56, "ch": "ウ", "num": 86, "key": null}, {"r": 38, "c": 59, "ch": "キ", "num": null, "key": null}, {"r": 38, "c": 71, "ch": "ソ", "num": null, "key": null}, {"r": 38, "c": 77, "ch": "ソ", "num": null, "key": null}, {"r": 38, "c": 80, "ch": "オ", "num": null, "key": null}, {"r": 38, "c": 82, "ch": "ャ", "num": null, "key": null}, {"r": 38, "c": 87, "ch": "ウ", "num": null, "key": null}, {"r": 39, "c": 47, "ch": "エ", "num": 87, "key": null}, {"r": 39, "c": 48, "ch": "ン", "num": null, "key": null}, {"r": 39, "c": 49, "ch": "ブ", "num": null, "key": null}, {"r": 39, "c": 50, "ch": "ン", "num": null, "key": null}, {"r": 39, "c": 53, "ch": "ク", "num": null, "key": null}, {"r": 39, "c": 56, "ch": "ミ", "num": 88, "key": null}, {"r": 39, "c": 57, "ch": "ト", "num": null, "key": null}, {"r": 39, "c": 58, "ch": "コ", "num": null, "key": null}, {"r": 39, "c": 59, "ch": "ン", "num": null, "key": null}, {"r": 39, "c": 60, "ch": "ド", "num": null, "key": null}, {"r": 39, "c": 61, "ch": "リ", "num": 89, "key": 6}, {"r": 39, "c": 62, "ch": "ア", "num": null, "key": null}, {"r": 39, "c": 68, "ch": "ホ", "num": 90, "key": null}, {"r": 39, "c": 69, "ch": "ニ", "num": null, "key": null}, {"r": 39, "c": 70, "ch": "ュ", "num": null, "key": null}, {"r": 39, "c": 71, "ch": "ウ", "num": null, "key": null}, {"r": 39, "c": 72, "ch": "ル", "num": null, "key": null}, {"r": 39, "c": 73, "ch": "イ", "num": null, "key": null}, {"r": 39, "c": 80, "ch": "ウ", "num": null, "key": null}, {"r": 39, "c": 82, "ch": "ク", "num": null, "key": null}, {"r": 39, "c": 87, "ch": "セ", "num": null, "key": null}, {"r": 40, "c": 48, "ch": "ス", "num": null, "key": null}, {"r": 40, "c": 50, "ch": "ル", "num": null, "key": null}, {"r": 40, "c": 53, "ch": "ジ", "num": null, "key": null}, {"r": 40, "c": 56, "ch": "グ", "num": null, "key": null}, {"r": 40, "c": 61, "ch": "ュ", "num": null, "key": null}, {"r": 40, "c": 68, "ch": "タ", "num": null, "key": null}, {"r": 40, "c": 80, "ch": "ホ", "num": 91, "key": null}, {"r": 40, "c": 81, "ch": "ヤ", "num": null, "key": null}, {"r": 40, "c": 87, "ch": "イ", "num": null, "key": null}, {"r": 41, "c": 48, "ch": "ク", "num": null, "key": null}, {"r": 41, "c": 50, "ch": "イ", "num": null, "key": null}, {"r": 41, "c": 53, "ch": "ラ", "num": null, "key": null}, {"r": 41, "c": 56, "ch": "モ", "num": null, "key": null}, {"r": 41, "c": 58, "ch": "セ", "num": 92, "key": null}, {"r": 41, "c": 59, "ch": "ン", "num": null, "key": null}, {"r": 41, "c": 60, "ch": "モ", "num": null, "key": null}, {"r": 41, "c": 61, "ch": "ウ", "num": null, "key": null}, {"r": 41, "c": 63, "ch": "カ", "num": 93, "key": null}, {"r": 41, "c": 64, "ch": "キ", "num": null, "key": null}, {"r": 41, "c": 68, "ch": "ル", "num": 94, "key": null}, {"r": 41, "c": 69, "ch": "シ", "num": null, "key": null}, {"r": 41, "c": 70, "ch": "フ", "num": null, "key": null}, {"r": 41, "c": 71, "ch": "ェ", "num": null, "key": null}, {"r": 41, "c": 72, "ch": "リ", "num": null, "key": null}, {"r": 41, "c": 73, "ch": "ン", "num": null, "key": null}, {"r": 41, "c": 80, "ch": "ウ", "num": null, "key": null}, {"r": 42, "c": 44, "ch": "ワ", "num": 95, "key": null}, {"r": 42, "c": 45, "ch": "キ", "num": null, "key": null}, {"r": 42, "c": 46, "ch": "ア", "num": 96, "key": null}, {"r": 42, "c": 47, "ch": "ガ", "num": null, "key": null}, {"r": 42, "c": 48, "ch": "リ", "num": null, "key": null}, {"r": 42, "c": 50, "ch": "セ", "num": 97, "key": null}, {"r": 42, "c": 51, "ch": "ッ", "num": null, "key": null}, {"r": 42, "c": 52, "ch": "シ", "num": 98, "key": null}, {"r": 42, "c": 61, "ch": "カ", "num": 99, "key": null}, {"r": 42, "c": 62, "ch": "レ", "num": null, "key": null}, {"r": 42, "c": 63, "ch": "イ", "num": null, "key": null}, {"r": 42, "c": 68, "ch": "イ", "num": null, "key": null}, {"r": 42, "c": 80, "ch": "サ", "num": 100, "key": null}, {"r": 42, "c": 81, "ch": "ン", "num": null, "key": null}, {"r": 42, "c": 82, "ch": "マ", "num": null, "key": null}, {"r": 43, "c": 44, "ch": "カ", "num": null, "key": null}, {"r": 43, "c": 46, "ch": "ナ", "num": null, "key": null}, {"r": 43, "c": 48, "ch": "プ", "num": null, "key": null}, {"r": 43, "c": 50, "ch": "ン", "num": null, "key": null}, {"r": 43, "c": 52, "ch": "ゼ", "num": null, "key": null}, {"r": 43, "c": 61, "ch": "ス", "num": null, "key": null}, {"r": 43, "c": 63, "ch": "ソ", "num": null, "key": null}, {"r": 43, "c": 68, "ch": "カ", "num": 101, "key": null}, {"r": 43, "c": 69, "ch": "ブ", "num": 102, "key": null}, {"r": 43, "c": 70, "ch": "ト", "num": null, "key": null}, {"r": 43, "c": 71, "ch": "ガ", "num": null, "key": null}, {"r": 43, "c": 72, "ch": "ニ", "num": null, "key": null}, {"r": 43, "c": 80, "ch": "ン", "num": null, "key": null}, {"r": 44, "c": 44, "ch": "メ", "num": null, "key": null}, {"r": 44, "c": 46, "ch": "ゴ", "num": null, "key": null}, {"r": 44, "c": 48, "ch": "ト", "num": null, "key": null}, {"r": 44, "c": 51, "ch": "ヘ", "num": 103, "key": null}, {"r": 44, "c": 52, "ch": "ン", "num": null, "key": null}, {"r": 44, "c": 53, "ch": "イ", "num": null, "key": null}, {"r": 44, "c": 59, "ch": "シ", "num": 104, "key": null}, {"r": 44, "c": 61, "ch": "イ", "num": null, "key": null}, {"r": 44, "c": 63, "ch": "ウ", "num": 105, "key": null}, {"r": 44, "c": 64, "ch": "ツ", "num": null, "key": null}, {"r": 44, "c": 65, "ch": "ボ", "num": null, "key": null}, {"r": 44, "c": 69, "ch": "ル", "num": null, "key": null}, {"r": 45, "c": 48, "ch": "ー", "num": null, "key": null}, {"r": 45, "c": 52, "ch": "セ", "num": null, "key": null}, {"r": 45, "c": 56, "ch": "ハ", "num": 106, "key": null}, {"r": 45, "c": 57, "ch": "ク", "num": 107, "key": null}, {"r": 45, "c": 58, "ch": "チ", "num": null, "key": null}, {"r": 45, "c": 59, "ch": "ュ", "num": null, "key": null}, {"r": 45, "c": 60, "ch": "ウ", "num": null, "key": null}, {"r": 45, "c": 61, "ch": "ソ", "num": null, "key": null}, {"r": 45, "c": 62, "ch": "ウ", "num": 108, "key": null}, {"r": 45, "c": 69, "ch": "ー", "num": null, "key": null}, {"r": 46, "c": 41, "ch": "ネ", "num": 109, "key": null}, {"r": 46, "c": 42, "ch": "ツ", "num": null, "key": null}, {"r": 46, "c": 43, "ch": "ス", "num": 110, "key": null}, {"r": 46, "c": 44, "ch": "イ", "num": null, "key": null}, {"r": 46, "c": 45, "ch": "プ", "num": null, "key": null}, {"r": 46, "c": 46, "ch": "ル", "num": null, "key": null}, {"r": 46, "c": 47, "ch": "ー", "num": null, "key": null}, {"r": 46, "c": 48, "ch": "ム", "num": null, "key": null}, {"r": 46, "c": 52, "ch": "ン", "num": null, "key": null}, {"r": 46, "c": 57, "ch": "ラ", "num": null, "key": null}, {"r": 46, "c": 59, "ch": "モ", "num": null, "key": null}, {"r": 46, "c": 62, "ch": "ズ", "num": null, "key": null}, {"r": 46, "c": 64, "ch": "ヒ", "num": 111, "key": null}, {"r": 46, "c": 68, "ch": "ア", "num": 112, "key": null}, {"r": 46, "c": 69, "ch": "カ", "num": null, "key": null}, {"r": 46, "c": 70, "ch": "シ", "num": null, "key": null}, {"r": 46, "c": 71, "ch": "オ", "num": null, "key": null}, {"r": 47, "c": 43, "ch": "イ", "num": null, "key": null}, {"r": 47, "c": 49, "ch": "チ", "num": 113, "key": null}, {"r": 47, "c": 52, "ch": "タ", "num": 114, "key": null}, {"r": 47, "c": 53, "ch": "イ", "num": null, "key": null}, {"r": 47, "c": 57, "ch": "ゲ", "num": null, "key": null}, {"r": 47, "c": 59, "ch": "ク", "num": null, "key": null}, {"r": 47, "c": 62, "ch": "ベ", "num": 115, "key": null}, {"r": 47, "c": 63, "ch": "ン", "num": null, "key": null}, {"r": 47, "c": 64, "ch": "ト", "num": null, "key": null}, {"r": 47, "c": 65, "ch": "ス", "num": null, "key": null}, {"r": 47, "c": 69, "ch": "ー", "num": null, "key": null}, {"r": 48, "c": 41, "ch": "タ", "num": 116, "key": null}, {"r": 48, "c": 43, "ch": "ア", "num": null, "key": null}, {"r": 48, "c": 45, "ch": "キ", "num": 117, "key": null}, {"r": 48, "c": 46, "ch": "ョ", "num": null, "key": null}, {"r": 48, "c": 47, "ch": "ウ", "num": null, "key": null}, {"r": 48, "c": 48, "ch": "シ", "num": null, "key": null}, {"r": 48, "c": 49, "ch": "ン", "num": null, "key": null}, {"r": 48, "c": 50, "ch": "カ", "num": null, "key": null}, {"r": 48, "c": 52, "ch": "ク", "num": null, "key": null}, {"r": 48, "c": 59, "ch": "ザ", "num": null, "key": null}, {"r": 48, "c": 62, "ch": "ン", "num": null, "key": null}, {"r": 48, "c": 64, "ch": "デ", "num": null, "key": null}, {"r": 48, "c": 69, "ch": "ボ", "num": null, "key": null}, {"r": 49, "c": 40, "ch": "ナ", "num": 118, "key": null}, {"r": 49, "c": 41, "ch": "ン", "num": null, "key": null}, {"r": 49, "c": 42, "ch": "コ", "num": null, "key": null}, {"r": 49, "c": 43, "ch": "ツ", "num": null, "key": null}, {"r": 49, "c": 44, "ch": "ギ", "num": null, "key": null}, {"r": 49, "c": 45, "ch": "ョ", "num": null, "key": null}, {"r": 49, "c": 49, "ch": "ア", "num": null, "key": null}, {"r": 49, "c": 52, "ch": "ア", "num": null, "key": null}, {"r": 49, "c": 59, "ch": "メ", "num": null, "key": null}, {"r": 49, "c": 62, "ch": "モ", "num": null, "key": null}, {"r": 49, "c": 68, "ch": "エ", "num": 119, "key": null}, {"r": 49, "c": 69, "ch": "ン", "num": null, "key": null}, {"r": 49, "c": 70, "ch": "キ", "num": null, "key": null}, {"r": 49, "c": 71, "ch": "ハ", "num": 120, "key": null}, {"r": 49, "c": 72, "ch": "イ", "num": null, "key": null}, {"r": 49, "c": 73, "ch": "レ", "num": null, "key": null}, {"r": 49, "c": 74, "ch": "ツ", "num": null, "key": null}, {"r": 50, "c": 34, "ch": "カ", "num": 121, "key": null}, {"r": 50, "c": 41, "ch": "ケ", "num": null, "key": null}, {"r": 50, "c": 45, "ch": "ク", "num": null, "key": null}, {"r": 50, "c": 49, "ch": "ナ", "num": null, "key": null}, {"r": 50, "c": 51, "ch": "セ", "num": 122, "key": null}, {"r": 50, "c": 52, "ch": "ツ", "num": null, "key": null}, {"r": 50, "c": 53, "ch": "ソ", "num": null, "key": null}, {"r": 50, "c": 54, "ch": "ク", "num": null, "key": null}, {"r": 50, "c": 55, "ch": "ド", "num": null, "key": null}, {"r": 50, "c": 56, "ch": "ウ", "num": null, "key": null}, {"r": 50, "c": 57, "ch": "ブ", "num": null, "key": null}, {"r": 50, "c": 58, "ch": "ツ", "num": null, "key": null}, {"r": 50, "c": 62, "ch": "ウ", "num": 123, "key": null}, {"r": 50, "c": 63, "ch": "ミ", "num": null, "key": null}, {"r": 50, "c": 64, "ch": "ウ", "num": null, "key": null}, {"r": 50, "c": 65, "ch": "シ", "num": null, "key": null}, {"r": 50, "c": 68, "ch": "イ", "num": null, "key": null}, {"r": 50, "c": 71, "ch": "ッ", "num": null, "key": null}, {"r": 51, "c": 32, "ch": "プ", "num": 124, "key": null}, {"r": 51, "c": 33, "ch": "ラ", "num": null, "key": null}, {"r": 51, "c": 34, "ch": "ン", "num": null, "key": null}, {"r": 51, "c": 35, "ch": "ク", "num": null, "key": null}, {"r": 51, "c": 36, "ch": "ト", "num": null, "key": null}, {"r": 51, "c": 37, "ch": "ン", "num": null, "key": null}, {"r": 51, "c": 38, "ch": "ヨ", "num": null, "key": null}, {"r": 51, "c": 39, "ch": "ウ", "num": null, "key": null}, {"r": 51, "c": 40, "ch": "セ", "num": null, "key": null}, {"r": 51, "c": 41, "ch": "イ", "num": null, "key": null}, {"r": 51, "c": 45, "ch": "ヒ", "num": 125, "key": null}, {"r": 51, "c": 46, "ch": "レ", "num": null, "key": null}, {"r": 51, "c": 49, "ch": "ゴ", "num": null, "key": null}, {"r": 51, "c": 62, "ch": "ソ", "num": null, "key": null}, {"r": 51, "c": 68, "ch": "ヨ", "num": null, "key": null}, {"r": 51, "c": 71, "ch": "カ", "num": 126, "key": null}, {"r": 51, "c": 72, "ch": "セ", "num": 127, "key": null}, {"r": 51, "c": 73, "ch": "キ", "num": null, "key": null}, {"r": 52, "c": 34, "ch": "キ", "num": null, "key": null}, {"r": 52, "c": 41, "ch": "ト", "num": null, "key": null}, {"r": 52, "c": 43, "ch": "ミ", "num": 128, "key": null}, {"r": 52, "c": 45, "ch": "ド", "num": null, "key": null}, {"r": 52, "c": 48, "ch": "ギ", "num": 129, "key": null}, {"r": 52, "c": 58, "ch": "カ", "num": 130, "key": null}, {"r": 52, "c": 59, "ch": "ッ", "num": null, "key": null}, {"r": 52, "c": 60, "ch": "チ", "num": null, "key": null}, {"r": 52, "c": 61, "ch": "ュ", "num": null, "key": null}, {"r": 52, "c": 62, "ch": "ウ", "num": null, "key": null}, {"r": 52, "c": 63, "ch": "ソ", "num": null, "key": null}, {"r": 52, "c": 64, "ch": "ウ", "num": 131, "key": null}, {"r": 52, "c": 68, "ch": "ウ", "num": null, "key": null}, {"r": 52, "c": 72, "ch": "キ", "num": null, "key": null}, {"r": 53, "c": 30, "ch": "ア", "num": 132, "key": null}, {"r": 53, "c": 34, "ch": "ョ", "num": null, "key": null}, {"r": 53, "c": 36, "ch": "セ", "num": 133, "key": null}, {"r": 53, "c": 37, "ch": "キ", "num": 134, "key": null}, {"r": 53, "c": 38, "ch": "ツ", "num": null, "key": null}, {"r": 53, "c": 39, "ch": "イ", "num": 135, "key": null}, {"r": 53, "c": 40, "ch": "ド", "num": null, "key": null}, {"r": 53, "c": 41, "ch": "ウ", "num": null, "key": null}, {"r": 53, "c": 42, "ch": "ブ", "num": null, "key": null}, {"r": 53, "c": 43, "ch": "ツ", "num": null, "key": null}, {"r": 53, "c": 45, "ch": "ウ", "num": null, "key": null}, {"r": 53, "c": 48, "ch": "ガ", "num": 136, "key": 7}, {"r": 53, "c": 49, "ch": "イ", "num": null, "key": null}, {"r": 53, "c": 50, "ch": "ト", "num": null, "key": null}, {"r": 53, "c": 51, "ch": "ウ", "num": null, "key": null}, {"r": 53, "c": 52, "ch": "マ", "num": null, "key": null}, {"r": 53, "c": 53, "ch": "ク", "num": null, "key": null}, {"r": 53, "c": 58, "ch": "ン", "num": null, "key": null}, {"r": 53, "c": 64, "ch": "キ", "num": null, "key": null}, {"r": 53, "c": 68, "ch": "キ", "num": null, "key": null}, {"r": 53, "c": 71, "ch": "メ", "num": 137, "key": null}, {"r": 53, "c": 72, "ch": "タ", "num": null, "key": null}, {"r": 53, "c": 73, "ch": "ン", "num": null, "key": null}, {"r": 53, "c": 74, "ch": "サ", "num": 138, "key": null}, {"r": 53, "c": 75, "ch": "ン", "num": null, "key": null}, {"r": 53, "c": 76, "ch": "カ", "num": 139, "key": null}, {"r": 54, "c": 28, "ch": "ホ", "num": 140, "key": null}, {"r": 54, "c": 29, "ch": "ウ", "num": null, "key": null}, {"r": 54, "c": 30, "ch": "サ", "num": null, "key": null}, {"r": 54, "c": 31, "ch": "ン", "num": null, "key": null}, {"r": 54, "c": 32, "ch": "チ", "num": null, "key": null}, {"r": 54, "c": 33, "ch": "ュ", "num": null, "key": null}, {"r": 54, "c": 34, "ch": "ウ", "num": null, "key": null}, {"r": 54, "c": 37, "ch": "セ", "num": null, "key": null}, {"r": 54, "c": 39, "ch": "ワ", "num": null, "key": null}, {"r": 54, "c": 43, "ch": "ド", "num": null, "key": null}, {"r": 54, "c": 45, "ch": "ブ", "num": 141, "key": null}, {"r": 54, "c": 46, "ch": "ン", "num": null, "key": null}, {"r": 54, "c": 47, "ch": "サ", "num": null, "key": null}, {"r": 54, "c": 48, "ch": "ン", "num": null, "key": null}, {"r": 54, "c": 56, "ch": "リ", "num": 142, "key": null}, {"r": 54, "c": 57, "ch": "ボ", "num": null, "key": null}, {"r": 54, "c": 58, "ch": "ソ", "num": null, "key": null}, {"r": 54, "c": 59, "ch": "ー", "num": null, "key": null}, {"r": 54, "c": 60, "ch": "ム", "num": null, "key": null}, {"r": 54, "c": 64, "ch": "ブ", "num": null, "key": null}, {"r": 54, "c": 68, "ch": "ョ", "num": null, "key": null}, {"r": 54, "c": 72, "ch": "ン", "num": null, "key": null}, {"r": 54, "c": 74, "ch": "ン", "num": null, "key": null}, {"r": 54, "c": 76, "ch": "ツ", "num": null, "key": null}, {"r": 55, "c": 28, "ch": "タ", "num": null, "key": null}, {"r": 55, "c": 30, "ch": "リ", "num": null, "key": null}, {"r": 55, "c": 34, "ch": "ヨ", "num": null, "key": null}, {"r": 55, "c": 37, "ch": "イ", "num": null, "key": null}, {"r": 55, "c": 39, "ch": "シ", "num": null, "key": null}, {"r": 55, "c": 43, "ch": "ヤ", "num": null, "key": null}, {"r": 55, "c": 45, "ch": "ツ", "num": null, "key": null}, {"r": 55, "c": 48, "ch": "テ", "num": null, "key": null}, {"r": 55, "c": 56, "ch": "ュ", "num": null, "key": null}, {"r": 55, "c": 58, "ch": "ク", "num": null, "key": null}, {"r": 55, "c": 64, "ch": "ク", "num": null, "key": null}, {"r": 55, "c": 66, "ch": "サ", "num": 143, "key": null}, {"r": 55, "c": 68, "ch": "ウ", "num": null, "key": null}, {"r": 55, "c": 72, "ch": "ソ", "num": null, "key": null}, {"r": 55, "c": 74, "ch": "ソ", "num": null, "key": null}, {"r": 55, "c": 76, "ch": "オ", "num": 144, "key": null}, {"r": 55, "c": 77, "ch": "キ", "num": null, "key": null}, {"r": 55, "c": 78, "ch": "ア", "num": 145, "key": null}, {"r": 55, "c": 79, "ch": "ミ", "num": null, "key": null}, {"r": 56, "c": 28, "ch": "テ", "num": null, "key": null}, {"r": 56, "c": 31, "ch": "シ", "num": 146, "key": null}, {"r": 56, "c": 32, "ch": "ン", "num": null, "key": null}, {"r": 56, "c": 33, "ch": "ト", "num": null, "key": null}, {"r": 56, "c": 34, "ch": "ウ", "num": null, "key": null}, {"r": 56, "c": 35, "ch": "ア", "num": null, "key": null}, {"r": 56, "c": 36, "ch": "ツ", "num": null, "key": null}, {"r": 56, "c": 41, "ch": "サ", "num": 147, "key": null}, {"r": 56, "c": 43, "ch": "ク", "num": null, "key": null}, {"r": 56, "c": 48, "ch": "ィ", "num": null, "key": null}, {"r": 56, "c": 56, "ch": "ウ", "num": null, "key": null}, {"r": 56, "c": 61, "ch": "ヘ", "num": 148, "key": null}, {"r": 56, "c": 62, "ch": "モ", "num": null, "key": null}, {"r": 56, "c": 63, "ch": "グ", "num": null, "key": null}, {"r": 56, "c": 64, "ch": "ロ", "num": null, "key": null}, {"r": 56, "c": 65, "ch": "ビ", "num": null, "key": null}, {"r": 56, "c": 66, "ch": "ン", "num": null, "key": null}, {"r": 56, "c": 68, "ch": "セ", "num": null, "key": null}, {"r": 56, "c": 72, "ch": "ポ", "num": null, "key": null}, {"r": 56, "c": 74, "ch": "サ", "num": null, "key": null}, {"r": 56, "c": 78, "ch": "ザ", "num": null, "key": null}, {"r": 57, "c": 29, "ch": "シ", "num": 149, "key": null}, {"r": 57, "c": 31, "ch": "ゼ", "num": null, "key": null}, {"r": 57, "c": 34, "ch": "リ", "num": null, "key": null}, {"r": 57, "c": 40, "ch": "ヘ", "num": 150, "key": null}, {"r": 57, "c": 41, "ch": "ン", "num": null, "key": null}, {"r": 57, "c": 42, "ch": "イ", "num": null, "key": null}, {"r": 57, "c": 43, "ch": "ソ", "num": null, "key": null}, {"r": 57, "c": 44, "ch": "ク", "num": null, "key": null}, {"r": 57, "c": 45, "ch": "ド", "num": null, "key": null}, {"r": 57, "c": 48, "ch": "ズ", "num": null, "key": null}, {"r": 57, "c": 56, "ch": "グ", "num": null, "key": null}, {"r": 57, "c": 61, "ch": "モ", "num": null, "key": null}, {"r": 57, "c": 66, "ch": "ゴ", "num": null, "key": null}, {"r": 57, "c": 68, "ch": "イ", "num": null, "key": null}, {"r": 57, "c": 72, "ch": "ン", "num": null, "key": null}, {"r": 57, "c": 74, "ch": "イ", "num": null, "key": null}, {"r": 57, "c": 78, "ch": "ラ", "num": null, "key": null}, {"r": 58, "c": 29, "ch": "ン", "num": null, "key": null}, {"r": 58, "c": 31, "ch": "ン", "num": null, "key": null}, {"r": 58, "c": 34, "ch": "ョ", "num": null, "key": null}, {"r": 58, "c": 41, "ch": "セ", "num": null, "key": null}, {"r": 58, "c": 43, "ch": "ウ", "num": null, "key": null}, {"r": 58, "c": 48, "ch": "ム", "num": null, "key": null}, {"r": 58, "c": 56, "ch": "ウ", "num": null, "key": null}, {"r": 58, "c": 61, "ch": "シ", "num": 151, "key": null}, {"r": 58, "c": 62, "ch": "ン", "num": null, "key": null}, {"r": 58, "c": 63, "ch": "カ", "num": null, "key": null}, {"r": 58, "c": 64, "ch": "イ", "num": null, "key": null}, {"r": 58, "c": 66, "ch": "シ", "num": null, "key": null}, {"r": 58, "c": 72, "ch": "プ", "num": null, "key": null}, {"r": 58, "c": 74, "ch": "シ", "num": null, "key": null}, {"r": 58, "c": 78, "ch": "シ", "num": null, "key": null}, {"r": 59, "c": 27, "ch": "ケ", "num": 152, "key": null}, {"r": 59, "c": 29, "ch": "ト", "num": null, "key": null}, {"r": 59, "c": 31, "ch": "セ", "num": null, "key": null}, {"r": 59, "c": 34, "ch": "ウ", "num": 153, "key": null}, {"r": 59, "c": 35, "ch": "ロ", "num": null, "key": null}, {"r": 59, "c": 36, "ch": "コ", "num": null, "key": null}, {"r": 59, "c": 41, "ch": "イ", "num": null, "key": null}, {"r": 59, "c": 56, "ch": "ノ", "num": null, "key": null}, {"r": 59, "c": 61, "ch": "ア", "num": null, "key": null}, {"r": 59, "c": 66, "ch": "ョ", "num": null, "key": null}, {"r": 59, "c": 74, "ch": "ョ", "num": null, "key": null}, {"r": 60, "c": 26, "ch": "エ", "num": 154, "key": null}, {"r": 60, "c": 27, "ch": "イ", "num": null, "key": null}, {"r": 60, "c": 28, "ch": "ヨ", "num": null, "key": null}, {"r": 60, "c": 29, "ch": "ウ", "num": null, "key": null}, {"r": 60, "c": 30, "ch": "ダ", "num": null, "key": null}, {"r": 60, "c": 31, "ch": "ン", "num": null, "key": null}, {"r": 60, "c": 32, "ch": "カ", "num": null, "key": null}, {"r": 60, "c": 33, "ch": "イ", "num": null, "key": null}, {"r": 60, "c": 41, "ch": "カ", "num": 155, "key": null}, {"r": 60, "c": 42, "ch": "ク", "num": 156, "key": null}, {"r": 60, "c": 43, "ch": "レ", "num": null, "key": null}, {"r": 60, "c": 44, "ch": "ク", "num": null, "key": null}, {"r": 60, "c": 45, "ch": "マ", "num": 157, "key": null}, {"r": 60, "c": 46, "ch": "ノ", "num": null, "key": null}, {"r": 60, "c": 47, "ch": "ミ", "num": 158, "key": null}, {"r": 60, "c": 56, "ch": "ツ", "num": null, "key": null}, {"r": 60, "c": 60, "ch": "ベ", "num": 159, "key": null}, {"r": 60, "c": 61, "ch": "ニ", "num": null, "key": null}, {"r": 60, "c": 62, "ch": "ク", "num": null, "key": null}, {"r": 60, "c": 63, "ch": "ラ", "num": null, "key": null}, {"r": 60, "c": 64, "ch": "ゲ", "num": 160, "key": null}, {"r": 60, "c": 66, "ch": "ウ", "num": null, "key": null}, {"r": 60, "c": 73, "ch": "ユ", "num": 161, "key": null}, {"r": 60, "c": 74, "ch": "ウ", "num": null, "key": null}, {"r": 60, "c": 75, "ch": "コ", "num": null, "key": null}, {"r": 60, "c": 76, "ch": "ウ", "num": null, "key": null}, {"r": 60, "c": 77, "ch": "チ", "num": null, "key": null}, {"r": 60, "c": 78, "ch": "ュ", "num": null, "key": null}, {"r": 60, "c": 79, "ch": "ウ", "num": null, "key": null}, {"r": 61, "c": 27, "ch": "ソ", "num": null, "key": null}, {"r": 61, "c": 29, "ch": "チ", "num": null, "key": null}, {"r": 61, "c": 31, "ch": "タ", "num": null, "key": null}, {"r": 61, "c": 42, "ch": "シ", "num": null, "key": null}, {"r": 61, "c": 45, "ch": "グ", "num": null, "key": null}, {"r": 61, "c": 47, "ch": "ズ", "num": null, "key": null}, {"r": 61, "c": 56, "ch": "カ", "num": null, "key": null}, {"r": 61, "c": 61, "ch": "ン", "num": null, "key": null}, {"r": 61, "c": 64, "ch": "ン", "num": null, "key": null}, {"r": 61, "c": 74, "ch": "ソ", "num": null, "key": null}, {"r": 62, "c": 27, "ch": "ウ", "num": null, "key": null}, {"r": 62, "c": 29, "ch": "ョ", "num": null, "key": null}, {"r": 62, "c": 31, "ch": "ク", "num": 162, "key": null}, {"r": 62, "c": 32, "ch": "モ", "num": null, "key": null}, {"r": 62, "c": 33, "ch": "ヒ", "num": null, "key": null}, {"r": 62, "c": 34, "ch": "ト", "num": null, "key": null}, {"r": 62, "c": 35, "ch": "デ", "num": null, "key": null}, {"r": 62, "c": 42, "ch": "ク", "num": null, "key": null}, {"r": 62, "c": 45, "ch": "ロ", "num": null, "key": null}, {"r": 62, "c": 47, "ch": "ク", "num": null, "key": null}, {"r": 62, "c": 56, "ch": "イ", "num": null, "key": null}, {"r": 62, "c": 64, "ch": "サ", "num": null, "key": null}, {"r": 62, "c": 73, "ch": "ト", "num": 163, "key": null}, {"r": 62, "c": 74, "ch": "ウ", "num": null, "key": null}, {"r": 62, "c": 75, "ch": "ソ", "num": null, "key": null}, {"r": 62, "c": 76, "ch": "ク", "num": 164, "key": null}, {"r": 62, "c": 77, "ch": "ル", "num": null, "key": null}, {"r": 62, "c": 78, "ch": "イ", "num": null, "key": null}, {"r": 63, "c": 29, "ch": "ウ", "num": null, "key": null}, {"r": 63, "c": 42, "ch": "ラ", "num": null, "key": null}, {"r": 63, "c": 47, "ch": "ラ", "num": 165, "key": null}, {"r": 63, "c": 48, "ch": "ブ", "num": null, "key": null}, {"r": 63, "c": 49, "ch": "カ", "num": 166, "key": null}, {"r": 63, "c": 64, "ch": "ク", "num": null, "key": null}, {"r": 63, "c": 72, "ch": "エ", "num": 167, "key": null}, {"r": 63, "c": 73, "ch": "ビ", "num": null, "key": null}, {"r": 63, "c": 76, "ch": "ダ", "num": null, "key": null}, {"r": 64, "c": 25, "ch": "ユ", "num": 168, "key": null}, {"r": 64, "c": 29, "ch": "セ", "num": 169, "key": null}, {"r": 64, "c": 30, "ch": "ン", "num": null, "key": null}, {"r": 64, "c": 31, "ch": "ジ", "num": null, "key": null}, {"r": 64, "c": 32, "ch": "ュ", "num": null, "key": null}, {"r": 64, "c": 33, "ch": "ナ", "num": null, "key": null}, {"r": 64, "c": 34, "ch": "マ", "num": null, "key": null}, {"r": 64, "c": 35, "ch": "コ", "num": 170, "key": null}, {"r": 64, "c": 42, "ch": "ゲ", "num": null, "key": null}, {"r": 64, "c": 47, "ch": "ゲ", "num": null, "key": null}, {"r": 64, "c": 49, "ch": "ン", "num": null, "key": null}, {"r": 64, "c": 64, "ch": "ド", "num": null, "key": null}, {"r": 64, "c": 73, "ch": "ウ", "num": null, "key": null}, {"r": 64, "c": 76, "ch": "ク", "num": null, "key": null}, {"r": 65, "c": 23, "ch": "シ", "num": 171, "key": null}, {"r": 65, "c": 24, "ch": "ホ", "num": null, "key": null}, {"r": 65, "c": 25, "ch": "ウ", "num": null, "key": null}, {"r": 65, "c": 26, "ch": "ド", "num": null, "key": null}, {"r": 65, "c": 27, "ch": "ウ", "num": null, "key": null}, {"r": 65, "c": 28, "ch": "ブ", "num": null, "key": null}, {"r": 65, "c": 29, "ch": "ツ", "num": null, "key": null}, {"r": 65, "c": 35, "ch": "ユ", "num": 172, "key": null}, {"r": 65, "c": 36, "ch": "メ", "num": null, "key": null}, {"r": 65, "c": 37, "ch": "ナ", "num": null, "key": null}, {"r": 65, "c": 38, "ch": "マ", "num": null, "key": null}, {"r": 65, "c": 39, "ch": "コ", "num": null, "key": null}, {"r": 65, "c": 49, "ch": "ソ", "num": null, "key": null}, {"r": 65, "c": 64, "ch": "ウ", "num": null, "key": null}, {"r": 65, "c": 73, "ch": "オ", "num": null, "key": null}, {"r": 65, "c": 76, "ch": "ラ", "num": null, "key": null}, {"r": 66, "c": 21, "ch": "ケ", "num": 173, "key": null}, {"r": 66, "c": 23, "ch": "ュ", "num": null, "key": null}, {"r": 66, "c": 25, "ch": "セ", "num": null, "key": null}, {"r": 66, "c": 31, "ch": "ギ", "num": 174, "key": null}, {"r": 66, "c": 35, "ch": "ウ", "num": null, "key": null}, {"r": 66, "c": 49, "ch": "ク", "num": null, "key": null}, {"r": 66, "c": 64, "ch": "ブ", "num": null, "key": null}, {"r": 66, "c": 76, "ch": "ゲ", "num": null, "key": null}, {"r": 67, "c": 20, "ch": "カ", "num": 175, "key": null}, {"r": 67, "c": 21, "ch": "イ", "num": null, "key": null}, {"r": 67, "c": 22, "ch": "ヨ", "num": null, "key": null}, {"r": 67, "c": 23, "ch": "ウ", "num": null, "key": null}, {"r": 67, "c": 25, "ch": "イ", "num": null, "key": null}, {"r": 67, "c": 31, "ch": "ボ", "num": null, "key": null}, {"r": 67, "c": 33, "ch": "フ", "num": 176, "key": null}, {"r": 67, "c": 35, "ch": "シ", "num": 177, "key": null}, {"r": 67, "c": 36, "ch": "ホ", "num": null, "key": null}, {"r": 67, "c": 37, "ch": "ウ", "num": null, "key": null}, {"r": 67, "c": 49, "ch": "ケ", "num": null, "key": null}, {"r": 67, "c": 64, "ch": "ツ", "num": null, "key": null}, {"r": 68, "c": 19, "ch": "セ", "num": 178, "key": null}, {"r": 68, "c": 21, "ch": "ト", "num": null, "key": null}, {"r": 68, "c": 23, "ch": "ソ", "num": null, "key": null}, {"r": 68, "c": 25, "ch": "セ", "num": 179, "key": null}, {"r": 68, "c": 26, "ch": "イ", "num": null, "key": null}, {"r": 68, "c": 27, "ch": "ブ", "num": null, "key": null}, {"r": 68, "c": 28, "ch": "ツ", "num": null, "key": null}, {"r": 68, "c": 29, "ch": "ノ", "num": null, "key": null}, {"r": 68, "c": 30, "ch": "ウ", "num": null, "key": null}, {"r": 68, "c": 31, "ch": "シ", "num": null, "key": null}, {"r": 68, "c": 32, "ch": "ュ", "num": null, "key": null}, {"r": 68, "c": 33, "ch": "ク", "num": null, "key": null}, {"r": 68, "c": 35, "ch": "ュ", "num": null, "key": null}, {"r": 68, "c": 49, "ch": "イ", "num": null, "key": null}, {"r": 69, "c": 18, "ch": "ケ", "num": 180, "key": null}, {"r": 69, "c": 19, "ch": "イ", "num": null, "key": null}, {"r": 69, "c": 20, "ch": "ト", "num": null, "key": null}, {"r": 69, "c": 21, "ch": "ウ", "num": null, "key": null}, {"r": 69, "c": 23, "ch": "ク", "num": null, "key": null}, {"r": 69, "c": 25, "ch": "イ", "num": null, "key": null}, {"r": 69, "c": 31, "ch": "ム", "num": null, "key": null}, {"r": 69, "c": 33, "ch": "ソ", "num": null, "key": null}, {"r": 70, "c": 19, "ch": "タ", "num": null, "key": null}, {"r": 70, "c": 21, "ch": "ジ", "num": null, "key": null}, {"r": 70, "c": 25, "ch": "シ", "num": 181, "key": null}, {"r": 70, "c": 26, "ch": "オ", "num": null, "key": null}, {"r": 70, "c": 27, "ch": "ダ", "num": null, "key": null}, {"r": 70, "c": 28, "ch": "マ", "num": 182, "key": null}, {"r": 70, "c": 29, "ch": "リ", "num": null, "key": null}, {"r": 70, "c": 31, "ch": "シ", "num": null, "key": null}, {"r": 70, "c": 33, "ch": "ク", "num": null, "key": null}, {"r": 71, "c": 15, "ch": "ム", "num": 183, "key": null}, {"r": 71, "c": 16, "ch": "セ", "num": null, "key": null}, {"r": 71, "c": 17, "ch": "キ", "num": null, "key": null}, {"r": 71, "c": 18, "ch": "ツ", "num": null, "key": null}, {"r": 71, "c": 19, "ch": "イ", "num": null, "key": null}, {"r": 71, "c": 21, "ch": "ュ", "num": null, "key": null}, {"r": 71, "c": 25, "ch": "ョ", "num": null, "key": null}, {"r": 71, "c": 28, "ch": "ッ", "num": null, "key": null}, {"r": 71, "c": 33, "ch": "ル", "num": null, "key": null}, {"r": 71, "c": 36, "ch": "ダ", "num": 184, "key": null}, {"r": 72, "c": 13, "ch": "レ", "num": 185, "key": null}, {"r": 72, "c": 19, "ch": "ケ", "num": null, "key": null}, {"r": 72, "c": 25, "ch": "ク", "num": null, "key": null}, {"r": 72, "c": 28, "ch": "コ", "num": 186, "key": null}, {"r": 72, "c": 29, "ch": "ウ", "num": null, "key": null}, {"r": 72, "c": 30, "ch": "ソ", "num": null, "key": null}, {"r": 72, "c": 32, "ch": "ダ", "num": 187, "key": null}, {"r": 72, "c": 33, "ch": "イ", "num": null, "key": null}, {"r": 72, "c": 34, "ch": "オ", "num": 188, "key": null}, {"r": 72, "c": 35, "ch": "ウ", "num": null, "key": null}, {"r": 72, "c": 36, "ch": "イ", "num": null, "key": null}, {"r": 72, "c": 37, "ch": "カ", "num": null, "key": null}, {"r": 73, "c": 13, "ch": "キ", "num": null, "key": null}, {"r": 73, "c": 16, "ch": "ソ", "num": 189, "key": null}, {"r": 73, "c": 17, "ch": "ウ", "num": null, "key": null}, {"r": 73, "c": 18, "ch": "ケ", "num": null, "key": null}, {"r": 73, "c": 19, "ch": "イ", "num": null, "key": null}, {"r": 73, "c": 20, "ch": "シ", "num": 190, "key": null}, {"r": 73, "c": 21, "ch": "ョ", "num": null, "key": null}, {"r": 73, "c": 22, "ch": "ウ", "num": null, "key": null}, {"r": 73, "c": 28, "ch": "ウ", "num": null, "key": null}, {"r": 73, "c": 34, "ch": "ウ", "num": null, "key": null}, {"r": 73, "c": 36, "ch": "オ", "num": null, "key": null}, {"r": 74, "c": 13, "ch": "セ", "num": null, "key": null}, {"r": 74, "c": 20, "ch": "ョ", "num": null, "key": null}, {"r": 74, "c": 28, "ch": "ク", "num": null, "key": null}, {"r": 74, "c": 31, "ch": "ヘ", "num": 191, "key": null}, {"r": 74, "c": 34, "ch": "ム", "num": null, "key": null}, {"r": 74, "c": 36, "ch": "ウ", "num": null, "key": null}, {"r": 75, "c": 13, "ch": "イ", "num": 192, "key": null}, {"r": 75, "c": 14, "ch": "デ", "num": null, "key": null}, {"r": 75, "c": 15, "ch": "ン", "num": null, "key": null}, {"r": 75, "c": 16, "ch": "テ", "num": null, "key": null}, {"r": 75, "c": 17, "ch": "キ", "num": null, "key": null}, {"r": 75, "c": 18, "ch": "フ", "num": 193, "key": null}, {"r": 75, "c": 19, "ch": "ド", "num": null, "key": null}, {"r": 75, "c": 20, "ch": "ウ", "num": null, "key": null}, {"r": 75, "c": 28, "ch": "ジ", "num": 194, "key": null}, {"r": 75, "c": 29, "ch": "ュ", "num": null, "key": null}, {"r": 75, "c": 30, "ch": "ゴ", "num": null, "key": null}, {"r": 75, "c": 31, "ch": "ン", "num": null, "key": null}, {"r": 75, "c": 34, "ch": "ガ", "num": null, "key": null}, {"r": 75, "c": 36, "ch": "グ", "num": null, "key": null}, {"r": 76, "c": 13, "ch": "テ", "num": null, "key": null}, {"r": 76, "c": 18, "ch": "グ", "num": null, "key": null}, {"r": 76, "c": 20, "ch": "カ", "num": 195, "key": null}, {"r": 76, "c": 21, "ch": "ニ", "num": 196, "key": null}, {"r": 76, "c": 28, "ch": "ラ", "num": null, "key": null}, {"r": 76, "c": 31, "ch": "タ", "num": null, "key": null}, {"r": 76, "c": 34, "ch": "イ", "num": null, "key": null}, {"r": 76, "c": 36, "ch": "ソ", "num": null, "key": null}, {"r": 77, "c": 12, "ch": "ケ", "num": 197, "key": null}, {"r": 77, "c": 13, "ch": "イ", "num": null, "key": null}, {"r": 77, "c": 14, "ch": "ト", "num": null, "key": null}, {"r": 77, "c": 15, "ch": "ウ", "num": null, "key": null}, {"r": 77, "c": 16, "ch": "チ", "num": 198, "key": null}, {"r": 77, "c": 17, "ch": "リ", "num": null, "key": null}, {"r": 77, "c": 21, "ch": "マ", "num": 199, "key": null}, {"r": 77, "c": 22, "ch": "ン", "num": null, "key": null}, {"r": 77, "c": 23, "ch": "ボ", "num": null, "key": null}, {"r": 77, "c": 24, "ch": "ウ", "num": null, "key": null}, {"r": 77, "c": 31, "ch": "イ", "num": null, "key": null}, {"r": 77, "c": 36, "ch": "ク", "num": 200, "key": null}, {"r": 77, "c": 37, "ch": "マ", "num": null, "key": null}, {"r": 77, "c": 38, "ch": "ノ", "num": null, "key": null}, {"r": 77, "c": 39, "ch": "ミ", "num": null, "key": null}, {"r": 78, "c": 16, "ch": "カ", "num": null, "key": null}, {"r": 78, "c": 21, "ch": "イ", "num": null, "key": null}, {"r": 78, "c": 31, "ch": "ハ", "num": null, "key": null}, {"r": 78, "c": 33, "ch": "ナ", "num": 201, "key": null}, {"r": 78, "c": 36, "ch": "ム", "num": null, "key": null}, {"r": 79, "c": 15, "ch": "ス", "num": 202, "key": null}, {"r": 79, "c": 16, "ch": "イ", "num": null, "key": null}, {"r": 79, "c": 17, "ch": "オ", "num": null, "key": null}, {"r": 79, "c": 18, "ch": "ン", "num": null, "key": null}, {"r": 79, "c": 21, "ch": "ガ", "num": 203, "key": null}, {"r": 79, "c": 22, "ch": "イ", "num": null, "key": null}, {"r": 79, "c": 23, "ch": "コ", "num": 204, "key": null}, {"r": 79, "c": 24, "ch": "ツ", "num": null, "key": null}, {"r": 79, "c": 25, "ch": "カ", "num": 205, "key": null}, {"r": 79, "c": 26, "ch": "ク", "num": null, "key": null}, {"r": 79, "c": 31, "ch": "ッ", "num": null, "key": null}, {"r": 79, "c": 33, "ch": "ン", "num": null, "key": null}, {"r": 79, "c": 36, "ch": "シ", "num": null, "key": null}, {"r": 80, "c": 14, "ch": "ブ", "num": 206, "key": null}, {"r": 80, "c": 16, "ch": "メ", "num": null, "key": null}, {"r": 80, "c": 21, "ch": "イ", "num": null, "key": null}, {"r": 80, "c": 23, "ch": "ン", "num": null, "key": null}, {"r": 80, "c": 25, "ch": "イ", "num": null, "key": null}, {"r": 80, "c": 31, "ch": "セ", "num": null, "key": null}, {"r": 80, "c": 33, "ch": "タ", "num": null, "key": null}, {"r": 81, "c": 10, "ch": "シ", "num": 207, "key": null}, {"r": 81, "c": 11, "ch": "ュ", "num": null, "key": null}, {"r": 81, "c": 12, "ch": "ウ", "num": 208, "key": null}, {"r": 81, "c": 13, "ch": "レ", "num": null, "key": null}, {"r": 81, "c": 14, "ch": "ン", "num": null, "key": null}, {"r": 81, "c": 15, "ch": "シ", "num": null, "key": null}, {"r": 81, "c": 16, "ch": "ン", "num": null, "key": null}, {"r": 81, "c": 17, "ch": "カ", "num": 209, "key": null}, {"r": 81, "c": 23, "ch": "ブ", "num": null, "key": null}, {"r": 81, "c": 25, "ch": "リ", "num": null, "key": null}, {"r": 81, "c": 30, "ch": "テ", "num": 210, "key": null}, {"r": 81, "c": 31, "ch": "イ", "num": null, "key": null}, {"r": 81, "c": 32, "ch": "セ", "num": null, "key": null}, {"r": 81, "c": 33, "ch": "イ", "num": null, "key": null}, {"r": 81, "c": 34, "ch": "ヨ", "num": null, "key": null}, {"r": 81, "c": 35, "ch": "ウ", "num": null, "key": null}, {"r": 81, "c": 36, "ch": "セ", "num": null, "key": null}, {"r": 81, "c": 37, "ch": "イ", "num": null, "key": null}, {"r": 82, "c": 10, "ch": "ャ", "num": null, "key": null}, {"r": 82, "c": 12, "ch": "ィ", "num": null, "key": null}, {"r": 82, "c": 14, "ch": "カ", "num": null, "key": null}, {"r": 82, "c": 17, "ch": "サ", "num": null, "key": null}, {"r": 82, "c": 25, "ch": "ュ", "num": null, "key": null}, {"r": 82, "c": 33, "ch": "ド", "num": null, "key": null}, {"r": 83, "c": 10, "ch": "チ", "num": null, "key": null}, {"r": 83, "c": 12, "ch": "ッ", "num": null, "key": null}, {"r": 83, "c": 14, "ch": "イ", "num": null, "key": null}, {"r": 83, "c": 17, "ch": "ゴ", "num": null, "key": null}, {"r": 83, "c": 23, "ch": "キ", "num": 211, "key": null}, {"r": 83, "c": 24, "ch": "ョ", "num": null, "key": null}, {"r": 83, "c": 25, "ch": "ウ", "num": null, "key": null}, {"r": 83, "c": 26, "ch": "セ", "num": null, "key": null}, {"r": 83, "c": 27, "ch": "イ", "num": null, "key": null}, {"r": 83, "c": 28, "ch": "サ", "num": null, "key": null}, {"r": 83, "c": 29, "ch": "イ", "num": null, "key": null}, {"r": 83, "c": 30, "ch": "キ", "num": null, "key": null}, {"r": 83, "c": 31, "ch": "ン", "num": null, "key": null}, {"r": 83, "c": 33, "ch": "ウ", "num": null, "key": null}, {"r": 84, "c": 12, "ch": "プ", "num": null, "key": null}, {"r": 84, "c": 14, "ch": "シ", "num": 212, "key": null}, {"r": 84, "c": 15, "ch": "ャ", "num": null, "key": null}, {"r": 84, "c": 16, "ch": "コ", "num": null, "key": null}, {"r": 84, "c": 33, "ch": "ブ", "num": null, "key": null}, {"r": 85, "c": 5, "ch": "ホ", "num": 213, "key": null}, {"r": 85, "c": 6, "ch": "エ", "num": null, "key": null}, {"r": 85, "c": 7, "ch": "ー", "num": null, "key": null}, {"r": 85, "c": 8, "ch": "ル", "num": 214, "key": null}, {"r": 85, "c": 9, "ch": "フ", "num": null, "key": null}, {"r": 85, "c": 10, "ch": "ォ", "num": null, "key": null}, {"r": 85, "c": 11, "ch": "ー", "num": null, "key": null}, {"r": 85, "c": 12, "ch": "ル", "num": null, "key": null}, {"r": 85, "c": 14, "ch": "ャ", "num": null, "key": null}, {"r": 85, "c": 33, "ch": "ツ", "num": null, "key": null}, {"r": 86, "c": 5, "ch": "ネ", "num": null, "key": null}, {"r": 86, "c": 8, "ch": "シ", "num": null, "key": null}, {"r": 86, "c": 12, "ch": "ワ", "num": null, "key": null}, {"r": 87, "c": 5, "ch": "ク", "num": null, "key": null}, {"r": 87, "c": 8, "ch": "フ", "num": null, "key": null}, {"r": 87, "c": 12, "ch": "ー", "num": null, "key": null}, {"r": 87, "c": 14, "ch": "ユ", "num": 215, "key": null}, {"r": 88, "c": 5, "ch": "イ", "num": null, "key": null}, {"r": 88, "c": 8, "ch": "ェ", "num": null, "key": null}, {"r": 88, "c": 12, "ch": "ム", "num": 216, "key": null}, {"r": 88, "c": 13, "ch": "コ", "num": null, "key": null}, {"r": 88, "c": 14, "ch": "ウ", "num": null, "key": null}, {"r": 88, "c": 15, "ch": "ソ", "num": null, "key": null}, {"r": 88, "c": 16, "ch": "ウ", "num": null, "key": null}, {"r": 89, "c": 5, "ch": "ハ", "num": null, "key": null}, {"r": 89, "c": 7, "ch": "ヒ", "num": 217, "key": null}, {"r": 89, "c": 8, "ch": "ラ", "num": null, "key": null}, {"r": 89, "c": 9, "ch": "メ", "num": null, "key": null}, {"r": 89, "c": 14, "ch": "コ", "num": null, "key": null}, {"r": 90, "c": 5, "ch": "ナ", "num": null, "key": null}, {"r": 90, "c": 8, "ch": "ー", "num": null, "key": null}, {"r": 90, "c": 14, "ch": "ウ", "num": null, "key": null}, {"r": 91, "c": 1, "ch": "ミ", "num": 218, "key": null}, {"r": 91, "c": 5, "ch": "ム", "num": null, "key": null}, {"r": 91, "c": 8, "ch": "ゼ", "num": null, "key": null}, {"r": 91, "c": 14, "ch": "ソ", "num": 219, "key": null}, {"r": 91, "c": 15, "ch": "ク", "num": null, "key": null}, {"r": 91, "c": 16, "ch": "セ", "num": null, "key": null}, {"r": 91, "c": 17, "ch": "ン", "num": null, "key": null}, {"r": 92, "c": 0, "ch": "タ", "num": 220, "key": null}, {"r": 92, "c": 1, "ch": "ツ", "num": null, "key": null}, {"r": 92, "c": 2, "ch": "ノ", "num": null, "key": null}, {"r": 92, "c": 3, "ch": "オ", "num": null, "key": null}, {"r": 92, "c": 4, "ch": "ト", "num": null, "key": null}, {"r": 92, "c": 5, "ch": "シ", "num": null, "key": null}, {"r": 92, "c": 6, "ch": "ゴ", "num": null, "key": null}, {"r": 92, "c": 14, "ch": "ウ", "num": null, "key": null}, {"r": 93, "c": 1, "ch": "ク", "num": null, "key": null}, {"r": 93, "c": 14, "ch": "シ", "num": 221, "key": null}, {"r": 93, "c": 15, "ch": "ロ", "num": null, "key": null}, {"r": 93, "c": 16, "ch": "ウ", "num": null, "key": null}, {"r": 93, "c": 17, "ch": "リ", "num": null, "key": null}, {"r": 93, "c": 18, "ch": "ガ", "num": null, "key": null}, {"r": 93, "c": 19, "ch": "イ", "num": null, "key": null}, {"r": 94, "c": 1, "ch": "リ", "num": null, "key": null}, {"r": 94, "c": 5, "ch": "ユ", "num": 222, "key": null}, {"r": 94, "c": 14, "ch": "ン", "num": null, "key": null}, {"r": 95, "c": 1, "ch": "ザ", "num": null, "key": null}, {"r": 95, "c": 5, "ch": "ウ", "num": null, "key": null}, {"r": 95, "c": 9, "ch": "メ", "num": 223, "key": null}, {"r": 95, "c": 13, "ch": "ヤ", "num": 224, "key": null}, {"r": 95, "c": 14, "ch": "ド", "num": null, "key": null}, {"r": 95, "c": 15, "ch": "カ", "num": null, "key": null}, {"r": 95, "c": 16, "ch": "リ", "num": null, "key": null}, {"r": 96, "c": 1, "ch": "メ", "num": 225, "key": null}, {"r": 96, "c": 2, "ch": "タ", "num": 226, "key": null}, {"r": 96, "c": 3, "ch": "バ", "num": null, "key": null}, {"r": 96, "c": 4, "ch": "ー", "num": null, "key": null}, {"r": 96, "c": 5, "ch": "コ", "num": null, "key": null}, {"r": 96, "c": 6, "ch": "ー", "num": null, "key": null}, {"r": 96, "c": 7, "ch": "デ", "num": null, "key": null}, {"r": 96, "c": 8, "ch": "ィ", "num": null, "key": null}, {"r": 96, "c": 9, "ch": "ン", "num": null, "key": null}, {"r": 96, "c": 10, "ch": "グ", "num": null, "key": null}, {"r": 97, "c": 2, "ch": "チ", "num": null, "key": null}, {"r": 97, "c": 5, "ch": "ウ", "num": null, "key": null}, {"r": 97, "c": 9, "ch": "ダ", "num": null, "key": null}, {"r": 98, "c": 2, "ch": "ウ", "num": null, "key": null}, {"r": 98, "c": 5, "ch": "ソ", "num": null, "key": null}, {"r": 98, "c": 9, "ch": "コ", "num": 227, "key": null}, {"r": 98, "c": 10, "ch": "ウ", "num": null, "key": null}, {"r": 98, "c": 11, "ch": "ゴ", "num": null, "key": null}, {"r": 98, "c": 12, "ch": "ウ", "num": null, "key": null}, {"r": 98, "c": 13, "ch": "セ", "num": null, "key": null}, {"r": 98, "c": 14, "ch": "イ", "num": null, "key": null}, {"r": 99, "c": 2, "ch": "オ", "num": null, "key": null}, {"r": 99, "c": 5, "ch": "ウ", "num": null, "key": null}], "across": [{"num": 4, "clue": "北の海の大型タコ", "answer": "ミズダコ", "r": 2, "c": 85, "dir": "H", "length": 4}, {"num": 5, "clue": "背びれのない小型イルカ", "answer": "スナメリ", "r": 4, "c": 83, "dir": "H", "length": 4}, {"num": 6, "clue": "らせん殻の絶滅頭足類", "answer": "アンモナイト", "r": 7, "c": 82, "dir": "H", "length": 6}, {"num": 9, "clue": "生物が持つ全遺伝情報", "answer": "ゲノム", "r": 9, "c": 81, "dir": "H", "length": 3}, {"num": 10, "clue": "ろ過摂食する最も原始的な多細胞動物", "answer": "カイメン", "r": 9, "c": 86, "dir": "H", "length": 4}, {"num": 13, "clue": "有機物をつくる独立栄養生物", "answer": "セイサンシャ", "r": 11, "c": 79, "dir": "H", "length": 6}, {"num": 15, "clue": "変温で陸起源の脊椎動物", "answer": "ハチュウルイ", "r": 12, "c": 74, "dir": "H", "length": 6}, {"num": 17, "clue": "骨格を積み礁をつくる刺胞動物", "answer": "サンゴ", "r": 13, "c": 79, "dir": "H", "length": 3}, {"num": 20, "clue": "アミノ酸が連なった高分子", "answer": "タンパクシツ", "r": 14, "c": 82, "dir": "H", "length": 6}, {"num": 22, "clue": "軟骨でできた骨格を持つ魚", "answer": "サメ", "r": 15, "c": 77, "dir": "H", "length": 2}, {"num": 23, "clue": "ひげのある淡水魚", "answer": "ナマズ", "r": 15, "c": 89, "dir": "H", "length": 3}, {"num": 24, "clue": "遺伝子がはたらき産物をつくること", "answer": "イデンシハツゲン", "r": 16, "c": 70, "dir": "H", "length": 8}, {"num": 25, "clue": "プランクトン食の大型サメ", "answer": "ウバザメ", "r": 16, "c": 86, "dir": "H", "length": 4}, {"num": 27, "clue": "もとになった過去の生物", "answer": "ソセン", "r": 17, "c": 77, "dir": "H", "length": 3}, {"num": 30, "clue": "窒素ガスをアンモニアに変える反応", "answer": "チッソコテイ", "r": 18, "c": 65, "dir": "H", "length": 6}, {"num": 31, "clue": "炭素や窒素が生態系をめぐる流れ", "answer": "ブッシツジュンカン", "r": 18, "c": 85, "dir": "H", "length": 9}, {"num": 33, "clue": "形質を伝えるDNA上の単位", "answer": "イデンシ", "r": 19, "c": 73, "dir": "H", "length": 4}, {"num": 35, "clue": "世界最大級のカニ", "answer": "タカアシガニ", "r": 19, "c": 93, "dir": "H", "length": 6}, {"num": 37, "clue": "他者を食べる従属栄養生物", "answer": "ショウヒシャ", "r": 21, "c": 66, "dir": "H", "length": 6}, {"num": 38, "clue": "海底の有機物を食べる棘皮動物", "answer": "ナマコ", "r": 21, "c": 76, "dir": "H", "length": 3}, {"num": 40, "clue": "海全体をめぐる巨大な循環", "answer": "カイヨウタイジュンカン", "r": 22, "c": 89, "dir": "H", "length": 11}, {"num": 42, "clue": "ウニの体表にある小さなはさみ器官", "answer": "ヘイコウホウ", "r": 24, "c": 63, "dir": "H", "length": 6}, {"num": 44, "clue": "交配や子の生存が妨げられること", "answer": "セイショクカクリ", "r": 24, "c": 72, "dir": "H", "length": 8}, {"num": 48, "clue": "植食者などを通る二次的な生産", "answer": "ニチジセイサン", "r": 25, "c": 85, "dir": "H", "length": 7}, {"num": 49, "clue": "共生細菌に養われる熱水域の環形動物", "answer": "ハオリムシ", "r": 25, "c": 94, "dir": "H", "length": 5}, {"num": 51, "clue": "外套と十本の腕を持つ軟体動物", "answer": "イカ", "r": 27, "c": 63, "dir": "H", "length": 2}, {"num": 54, "clue": "短い塩基配列で種を同定する手法", "answer": "バーコーディング", "r": 27, "c": 92, "dir": "H", "length": 8}, {"num": 55, "clue": "発光器で獲物をさそう深海魚", "answer": "チョウチンアンコウ", "r": 28, "c": 70, "dir": "H", "length": 9}, {"num": 57, "clue": "水や土に残る生物由来DNA", "answer": "カンキョウディーエヌエー", "r": 29, "c": 59, "dir": "H", "length": 12}, {"num": 60, "clue": "世界最大の魚", "answer": "ジンベエザメ", "r": 31, "c": 76, "dir": "H", "length": 6}, {"num": 63, "clue": "化学合成生態系が広がる海底の噴出口", "answer": "ネツスイコウ", "r": 32, "c": 69, "dir": "H", "length": 6}, {"num": 67, "clue": "食物連鎖が網目状になった関係", "answer": "ショクモツモウ", "r": 33, "c": 53, "dir": "H", "length": 7}, {"num": 68, "clue": "季節に応じ海を移動すること", "answer": "カイユウ", "r": 33, "c": 81, "dir": "H", "length": 4}, {"num": 70, "clue": "長いきばを持つ哺乳類", "answer": "セイウチ", "r": 34, "c": 59, "dir": "H", "length": 4}, {"num": 72, "clue": "吸血鬼の名を持つ深海頭足類", "answer": "コウモリダコ", "r": 34, "c": 73, "dir": "H", "length": 6}, {"num": 75, "clue": "生きた化石の古代魚", "answer": "シーラカンス", "r": 34, "c": 84, "dir": "H", "length": 6}, {"num": 77, "clue": "酸を中和する海水の能力", "answer": "エンキドセイ", "r": 35, "c": 54, "dir": "H", "length": 6}, {"num": 81, "clue": "水中をただよう生物", "answer": "プランクトン", "r": 37, "c": 44, "dir": "H", "length": 6}, {"num": 83, "clue": "脊椎動物の体内の骨格", "answer": "ナイコツカク", "r": 37, "c": 58, "dir": "H", "length": 6}, {"num": 84, "clue": "光を放つ器官", "answer": "ハッコウキ", "r": 37, "c": 76, "dir": "H", "length": 5}, {"num": 85, "clue": "繊毛で泳ぐ単細胞の動物プランクトン", "answer": "エンモウチュウ", "r": 38, "c": 50, "dir": "H", "length": 7}, {"num": 87, "clue": "海水の塩のこさ", "answer": "エンブン", "r": 39, "c": 47, "dir": "H", "length": 4}, {"num": 88, "clue": "好気呼吸でATPをつくる細胞小器官", "answer": "ミトコンドリア", "r": 39, "c": 56, "dir": "H", "length": 7}, {"num": 90, "clue": "乳で子を育てる脊椎動物", "answer": "ホニュウルイ", "r": 39, "c": 68, "dir": "H", "length": 6}, {"num": 91, "clue": "固着生活する尾索動物", "answer": "ホヤ", "r": 40, "c": 80, "dir": "H", "length": 2}, {"num": 92, "clue": "細胞表面で水流をつくる毛", "answer": "センモウ", "r": 41, "c": 58, "dir": "H", "length": 4}, {"num": 93, "clue": "岩に付く食用の二枚貝", "answer": "カキ", "r": 41, "c": 63, "dir": "H", "length": 2}, {"num": 94, "clue": "発光で光る基質", "answer": "ルシフェリン", "r": 41, "c": 68, "dir": "H", "length": 6}, {"num": 95, "clue": "深層の栄養塩が表層へ上がる流れ", "answer": "ワキアガリ", "r": 42, "c": 44, "dir": "H", "length": 5}, {"num": 97, "clue": "海山に集まる固着生物群", "answer": "セッシ", "r": 42, "c": 50, "dir": "H", "length": 3}, {"num": 99, "clue": "右に目がよった魚", "answer": "カレイ", "r": 42, "c": 61, "dir": "H", "length": 3}, {"num": 100, "clue": "秋の細長い青魚", "answer": "サンマ", "r": 42, "c": 80, "dir": "H", "length": 3}, {"num": 101, "clue": "生きた化石とされる鋏角類", "answer": "カブトガニ", "r": 43, "c": 68, "dir": "H", "length": 5}, {"num": 103, "clue": "個体間の形質のちがい", "answer": "ヘンイ", "r": 44, "c": 51, "dir": "H", "length": 3}, {"num": 105, "clue": "岩穴の細長い肉食魚", "answer": "ウツボ", "r": 44, "c": 63, "dir": "H", "length": 3}, {"num": 106, "clue": "サンゴ共生藻の別称（褐虫藻）", "answer": "ハクチュウソウ", "r": 45, "c": 56, "dir": "H", "length": 7}, {"num": 109, "clue": "熱水が立ちのぼる水塊", "answer": "ネツスイプルーム", "r": 46, "c": 41, "dir": "H", "length": 8}, {"num": 112, "clue": "プランクトン増殖で海が赤くなる", "answer": "アカシオ", "r": 46, "c": 68, "dir": "H", "length": 4}, {"num": 114, "clue": "祝いに使われる赤い魚", "answer": "タイ", "r": 47, "c": 52, "dir": "H", "length": 2}, {"num": 115, "clue": "海底に生活する底生生物", "answer": "ベントス", "r": 47, "c": 62, "dir": "H", "length": 4}, {"num": 117, "clue": "関わる種が互いに進化すること", "answer": "キョウシンカ", "r": 48, "c": 45, "dir": "H", "length": 6}, {"num": 118, "clue": "サメ・エイなど軟骨の魚", "answer": "ナンコツギョ", "r": 49, "c": 40, "dir": "H", "length": 6}, {"num": 119, "clue": "DNAのA・T・G・Cの並び", "answer": "エンキハイレツ", "r": 49, "c": 68, "dir": "H", "length": 7}, {"num": 122, "clue": "外骨格と関節肢を持つ最大の門", "answer": "セツソクドウブツ", "r": 50, "c": 51, "dir": "H", "length": 8}, {"num": 123, "clue": "貝殻を持たない巻貝のなかま", "answer": "ウミウシ", "r": 50, "c": 62, "dir": "H", "length": 4}, {"num": 124, "clue": "浮遊期を持つ幼生", "answer": "プランクトンヨウセイ", "r": 51, "c": 32, "dir": "H", "length": 10}, {"num": 125, "clue": "泳ぐための運動器官", "answer": "ヒレ", "r": 51, "c": 45, "dir": "H", "length": 2}, {"num": 126, "clue": "地層に残る生物の痕跡", "answer": "カセキ", "r": 51, "c": 71, "dir": "H", "length": 3}, {"num": 130, "clue": "サンゴと共生し光合成する藻", "answer": "カッチュウソウ", "r": 52, "c": 58, "dir": "H", "length": 7}, {"num": 133, "clue": "背骨を持つ動物のなかま", "answer": "セキツイドウブツ", "r": 53, "c": 36, "dir": "H", "length": 8}, {"num": 136, "clue": "軟体動物の体をおおうまく", "answer": "ガイトウマク", "r": 53, "c": 48, "dir": "H", "length": 6}, {"num": 137, "clue": "メタンをエネルギー源にする代謝", "answer": "メタンサンカ", "r": 53, "c": 71, "dir": "H", "length": 6}, {"num": 140, "clue": "ガラス質の骨格を持つ原生生物", "answer": "ホウサンチュウ", "r": 54, "c": 28, "dir": "H", "length": 7}, {"num": 141, "clue": "卵・幼生が広がり分布を広げること", "answer": "ブンサン", "r": 54, "c": 45, "dir": "H", "length": 4}, {"num": 142, "clue": "タンパク質を合成する装置", "answer": "リボソーム", "r": 54, "c": 56, "dir": "H", "length": 5}, {"num": 144, "clue": "クジラの主食の甲殻類", "answer": "オキアミ", "r": 55, "c": 76, "dir": "H", "length": 4}, {"num": 146, "clue": "塩分差で水を引く圧力", "answer": "シントウアツ", "r": 56, "c": 31, "dir": "H", "length": 6}, {"num": 148, "clue": "鉄を含む赤い呼吸色素", "answer": "ヘモグロビン", "r": 56, "c": 61, "dir": "H", "length": 6}, {"num": 150, "clue": "配列が変化する速さ", "answer": "ヘンイソクド", "r": 57, "c": 40, "dir": "H", "length": 6}, {"num": 151, "clue": "光のとどかない深い海", "answer": "シンカイ", "r": 58, "c": 61, "dir": "H", "length": 4}, {"num": 153, "clue": "魚の体表をおおう板", "answer": "ウロコ", "r": 59, "c": 34, "dir": "H", "length": 3}, {"num": 154, "clue": "食物連鎖上の段階", "answer": "エイヨウダンカイ", "r": 60, "c": 26, "dir": "H", "length": 8}, {"num": 155, "clue": "映画でも有名なスズメダイ", "answer": "カクレクマノミ", "r": 60, "c": 41, "dir": "H", "length": 7}, {"num": 159, "clue": "若返ることで知られるクラゲ", "answer": "ベニクラゲ", "r": 60, "c": 60, "dir": "H", "length": 5}, {"num": 161, "clue": "殻に穴を持つ単細胞のプランクトン", "answer": "ユウコウチュウ", "r": 60, "c": 73, "dir": "H", "length": 7}, {"num": 162, "clue": "細い腕がよくしなう棘皮動物", "answer": "クモヒトデ", "r": 62, "c": 31, "dir": "H", "length": 5}, {"num": 163, "clue": "イカ・タコなどの軟体動物の綱", "answer": "トウソクルイ", "r": 62, "c": 73, "dir": "H", "length": 6}, {"num": 165, "clue": "原始的な姿を残すサメ", "answer": "ラブカ", "r": 63, "c": 47, "dir": "H", "length": 3}, {"num": 167, "clue": "長い触角を持つ甲殻類", "answer": "エビ", "r": 63, "c": 72, "dir": "H", "length": 2}, {"num": 169, "clue": "多数の脚で歩く深海ナマコ", "answer": "センジュナマコ", "r": 64, "c": 29, "dir": "H", "length": 7}, {"num": 171, "clue": "クラゲ・サンゴが属する動物門", "answer": "シホウドウブツ", "r": 65, "c": 23, "dir": "H", "length": 7}, {"num": 172, "clue": "遊泳する深海のナマコ", "answer": "ユメナマコ", "r": 65, "c": 35, "dir": "H", "length": 5}, {"num": 175, "clue": "地球の約7割をしめる海", "answer": "カイヨウ", "r": 67, "c": 20, "dir": "H", "length": 4}, {"num": 177, "clue": "クラゲがもつ毒針の細胞器官", "answer": "シホウ", "r": 67, "c": 35, "dir": "H", "length": 3}, {"num": 179, "clue": "有害物質が高次へ蓄積する現象", "answer": "セイブツノウシュク", "r": 68, "c": 25, "dir": "H", "length": 9}, {"num": 180, "clue": "進化のつながり・道すじ", "answer": "ケイトウ", "r": 69, "c": 18, "dir": "H", "length": 4}, {"num": 181, "clue": "岩場に残る潮の水たまり", "answer": "シオダマリ", "r": 70, "c": 25, "dir": "H", "length": 5}, {"num": 183, "clue": "背骨を持たない動物の総称", "answer": "ムセキツイ", "r": 71, "c": 15, "dir": "H", "length": 5}, {"num": 186, "clue": "反応を速める触媒タンパク質", "answer": "コウソ", "r": 72, "c": 28, "dir": "H", "length": 3}, {"num": 187, "clue": "深海の世界最大級の無脊椎動物", "answer": "ダイオウイカ", "r": 72, "c": 32, "dir": "H", "length": 6}, {"num": 189, "clue": "共通祖先に由来する似た形質", "answer": "ソウケイショウ", "r": 73, "c": 16, "dir": "H", "length": 7}, {"num": 192, "clue": "偶然による対立遺伝子頻度の変化", "answer": "イデンテキフドウ", "r": 75, "c": 13, "dir": "H", "length": 8}, {"num": 194, "clue": "海草を食べる海牛類", "answer": "ジュゴン", "r": 75, "c": 28, "dir": "H", "length": 4}, {"num": 195, "clue": "横歩きし、はさみを持つ甲殻類", "answer": "カニ", "r": 76, "c": 20, "dir": "H", "length": 2}, {"num": 197, "clue": "系統と分布を結びつける学問", "answer": "ケイトウチリ", "r": 77, "c": 12, "dir": "H", "length": 6}, {"num": 199, "clue": "まんまるで大きな外洋の魚", "answer": "マンボウ", "r": 77, "c": 21, "dir": "H", "length": 4}, {"num": 200, "clue": "イソギンチャクと共生する魚", "answer": "クマノミ", "r": 77, "c": 36, "dir": "H", "length": 4}, {"num": 202, "clue": "海水の温度", "answer": "スイオン", "r": 79, "c": 15, "dir": "H", "length": 4}, {"num": 203, "clue": "体外をおおう節足動物の骨格", "answer": "ガイコツカク", "r": 79, "c": 21, "dir": "H", "length": 6}, {"num": 207, "clue": "別系統が似た形質を得る進化", "answer": "シュウレンシンカ", "r": 81, "c": 10, "dir": "H", "length": 8}, {"num": 210, "clue": "底生で過ごす幼生", "answer": "テイセイヨウセイ", "r": 81, "c": 30, "dir": "H", "length": 8}, {"num": 211, "clue": "宿主の体内で共生する細菌", "answer": "キョウセイサイキン", "r": 83, "c": 23, "dir": "H", "length": 9}, {"num": 212, "clue": "強烈なパンチの甲殻類", "answer": "シャコ", "r": 84, "c": 14, "dir": "H", "length": 3}, {"num": 213, "clue": "海底に沈んだ鯨遺骸の生態系", "answer": "ホエールフォール", "r": 85, "c": 5, "dir": "H", "length": 8}, {"num": 216, "clue": "光のとどかない深い層", "answer": "ムコウソウ", "r": 88, "c": 12, "dir": "H", "length": 5}, {"num": 217, "clue": "左に目がよった魚", "answer": "ヒラメ", "r": 89, "c": 7, "dir": "H", "length": 3}, {"num": 219, "clue": "水流を感じる魚の感覚器", "answer": "ソクセン", "r": 91, "c": 14, "dir": "H", "length": 4}, {"num": 220, "clue": "オスが育児嚢で子を育てる魚", "answer": "タツノオトシゴ", "r": 92, "c": 0, "dir": "H", "length": 7}, {"num": 221, "clue": "化学合成細菌と共生する二枚貝", "answer": "シロウリガイ", "r": 93, "c": 14, "dir": "H", "length": 6}, {"num": 224, "clue": "巻貝の殻を借りる甲殻類", "answer": "ヤドカリ", "r": 95, "c": 13, "dir": "H", "length": 4}, {"num": 225, "clue": "環境試料から多種を一括同定する手法", "answer": "メタバーコーディング", "r": 96, "c": 1, "dir": "H", "length": 10}, {"num": 227, "clue": "光で有機物をつくるはたらき", "answer": "コウゴウセイ", "r": 98, "c": 9, "dir": "H", "length": 6}], "down": [{"num": 1, "clue": "貝を割る海生哺乳類", "answer": "ラッコ", "r": 0, "c": 88, "dir": "V", "length": 3}, {"num": 2, "clue": "産卵に浜へ戻るは虫類", "answer": "ウミガメ", "r": 1, "c": 85, "dir": "V", "length": 4}, {"num": 3, "clue": "生態系に強い影響を持つ要の種", "answer": "キーストーン", "r": 2, "c": 83, "dir": "V", "length": 6}, {"num": 6, "clue": "タンパク質の構成単位", "answer": "アミノサン", "r": 7, "c": 82, "dir": "V", "length": 5}, {"num": 7, "clue": "長いきばを持つ北極のクジラ", "answer": "イッカク", "r": 7, "c": 86, "dir": "V", "length": 4}, {"num": 8, "clue": "生産者が固定する有機物量", "answer": "イチジセイサン", "r": 8, "c": 79, "dir": "V", "length": 7}, {"num": 11, "clue": "種が占める生態的な地位", "answer": "ニッチ", "r": 10, "c": 75, "dir": "V", "length": 3}, {"num": 12, "clue": "水にとけている酸素", "answer": "ヨウゾンサンソ", "r": 11, "c": 77, "dir": "V", "length": 7}, {"num": 14, "clue": "集団が別種に分かれる過程", "answer": "シュブンカ", "r": 11, "c": 83, "dir": "V", "length": 5}, {"num": 16, "clue": "同種・多種が密に集まること", "answer": "グンシュウ", "r": 12, "c": 86, "dir": "V", "length": 5}, {"num": 18, "clue": "変異速度から分岐年代を推定する考え", "answer": "ブンシトケイ", "r": 14, "c": 73, "dir": "V", "length": 6}, {"num": 19, "clue": "岩に付着する甲殻類", "answer": "フジツボ", "r": 14, "c": 75, "dir": "V", "length": 4}, {"num": 21, "clue": "メタン等がしみ出す冷たい湧水域", "answer": "レイスイユウシュツ", "r": 15, "c": 70, "dir": "V", "length": 9}, {"num": 23, "clue": "脊索を持つ頭索動物", "answer": "ナメクジウオ", "r": 15, "c": 89, "dir": "V", "length": 6}, {"num": 26, "clue": "八本の腕とすみを持つ軟体動物", "answer": "タコ", "r": 17, "c": 68, "dir": "V", "length": 2}, {"num": 28, "clue": "微弱な電気を感じる感覚", "answer": "デンキジュヨウ", "r": 17, "c": 91, "dir": "V", "length": 7}, {"num": 29, "clue": "成長で姿を大きく変えること", "answer": "ヘンタイ", "r": 17, "c": 93, "dir": "V", "length": 4}, {"num": 32, "clue": "イワシなどの稚魚", "answer": "シラス", "r": 18, "c": 87, "dir": "V", "length": 3}, {"num": 34, "clue": "地球最大の動物", "answer": "シロナガスクジラ", "r": 19, "c": 76, "dir": "V", "length": 8}, {"num": 36, "clue": "異種が密接に関わり生活すること", "answer": "キョウセイ", "r": 20, "c": 64, "dir": "V", "length": 5}, {"num": 37, "clue": "環境を示す目安となる種", "answer": "シヒョウシュ", "r": 21, "c": 66, "dir": "V", "length": 6}, {"num": 39, "clue": "酵素反応で体が光る現象", "answer": "セイブツハッコウ", "r": 21, "c": 94, "dir": "V", "length": 8}, {"num": 40, "clue": "ゴカイなど体節が並ぶ動物門", "answer": "カンケイドウブツ", "r": 22, "c": 89, "dir": "V", "length": 8}, {"num": 41, "clue": "こうらを持つ動物", "answer": "カメ", "r": 22, "c": 98, "dir": "V", "length": 2}, {"num": 42, "clue": "プラナリアなど扁平な動物門", "answer": "ヘンケイドウブツ", "r": 24, "c": 63, "dir": "V", "length": 8}, {"num": 43, "clue": "羽のような腕を広げる棘皮動物", "answer": "ウミシダ", "r": 24, "c": 68, "dir": "V", "length": 4}, {"num": 45, "clue": "かしこく泳ぐ、小型のハクジラ", "answer": "イルカ", "r": 24, "c": 73, "dir": "V", "length": 3}, {"num": 46, "clue": "海で最大のほ乳類", "answer": "クジラ", "r": 24, "c": 78, "dir": "V", "length": 3}, {"num": 47, "clue": "サメの電気受容を担う器官", "answer": "ロレンチーニ", "r": 25, "c": 70, "dir": "V", "length": 6}, {"num": 50, "clue": "DNAを構成する糖", "answer": "デオキシリボ", "r": 27, "c": 61, "dir": "V", "length": 6}, {"num": 52, "clue": "エビ・カニなどの節足動物", "answer": "コウカクルイ", "r": 27, "c": 72, "dir": "V", "length": 6}, {"num": 53, "clue": "翼で水中を泳ぐ鳥", "answer": "ペンギン", "r": 27, "c": 74, "dir": "V", "length": 4}, {"num": 56, "clue": "微小な歯状化石で知られる絶滅動物", "answer": "コノドント", "r": 28, "c": 77, "dir": "V", "length": 5}, {"num": 57, "clue": "硫化水素等を酸化し有機物をつくる細菌", "answer": "カガクゴウセイサイキン", "r": 29, "c": 59, "dir": "V", "length": 11}, {"num": 58, "clue": "太平洋赤道域の海水温が高まる現象", "answer": "エルニーニョ", "r": 29, "c": 67, "dir": "V", "length": 6}, {"num": 59, "clue": "海中で花咲く海草", "answer": "アマモ", "r": 31, "c": 56, "dir": "V", "length": 3}, {"num": 61, "clue": "水中の呼吸器官", "answer": "エラ", "r": 31, "c": 79, "dir": "V", "length": 2}, {"num": 62, "clue": "観察に使う小さな魚", "answer": "メダカ", "r": 31, "c": 81, "dir": "V", "length": 3}, {"num": 63, "clue": "自力で泳ぐ遊泳生物", "answer": "ネクトン", "r": 32, "c": 69, "dir": "V", "length": 4}, {"num": 64, "clue": "水温が急に変わる層", "answer": "スイオンヤクソウ", "r": 32, "c": 71, "dir": "V", "length": 8}, {"num": 65, "clue": "硬い骨格を持つ大半の魚", "answer": "コウコツギョ", "r": 32, "c": 73, "dir": "V", "length": 6}, {"num": 66, "clue": "深層水が表層へわき上がる過程", "answer": "ヨウショウ", "r": 32, "c": 84, "dir": "V", "length": 5}, {"num": 69, "clue": "触手を持つ刺胞動物", "answer": "イソギンチャク", "r": 33, "c": 82, "dir": "V", "length": 7}, {"num": 71, "clue": "とげにおおわれた棘皮動物", "answer": "ウニ", "r": 34, "c": 61, "dir": "V", "length": 2}, {"num": 73, "clue": "アマモが茂るゆりかご", "answer": "モバ", "r": 34, "c": 75, "dir": "V", "length": 2}, {"num": 74, "clue": "硝酸を窒素ガスに戻す微生物反応", "answer": "ダッチッソ", "r": 34, "c": 77, "dir": "V", "length": 5}, {"num": 76, "clue": "硫化水素等から有機物をつくる反応", "answer": "カガクゴウセイ", "r": 34, "c": 87, "dir": "V", "length": 7}, {"num": 78, "clue": "ひれを広げて泳ぐ大型のエイ", "answer": "マンタ", "r": 36, "c": 46, "dir": "V", "length": 3}, {"num": 79, "clue": "長い胸びれと歌のクジラ", "answer": "ザトウクジラ", "r": 36, "c": 53, "dir": "V", "length": 6}, {"num": 80, "clue": "多様な環境へ分化する進化", "answer": "テキオウホウサン", "r": 36, "c": 80, "dir": "V", "length": 8}, {"num": 82, "clue": "細胞で転写された全RNA", "answer": "トランスクリプトーム", "r": 37, "c": 48, "dir": "V", "length": 10}, {"num": 85, "clue": "余分な塩を排出する器官", "answer": "エンルイセン", "r": 38, "c": 50, "dir": "V", "length": 6}, {"num": 86, "clue": "脚が長い海生の鋏角類", "answer": "ウミグモ", "r": 38, "c": 56, "dir": "V", "length": 4}, {"num": 89, "clue": "熱水にとけ、化学合成を支える物質", "answer": "リュウカスイソ", "r": 39, "c": 61, "dir": "V", "length": 7}, {"num": 90, "clue": "発光器で青く光るイカ", "answer": "ホタルイカ", "r": 39, "c": 68, "dir": "V", "length": 5}, {"num": 93, "clue": "海中で光合成する藻", "answer": "カイソウ", "r": 41, "c": 63, "dir": "V", "length": 4}, {"num": 95, "clue": "身近な海藻", "answer": "ワカメ", "r": 42, "c": 44, "dir": "V", "length": 3}, {"num": 96, "clue": "砂底の細長い魚", "answer": "アナゴ", "r": 42, "c": 46, "dir": "V", "length": 3}, {"num": 98, "clue": "形質にかかる選択の強さ", "answer": "シゼンセンタクアツ", "r": 42, "c": 52, "dir": "V", "length": 9}, {"num": 102, "clue": "海洋生態系が貯留する炭素", "answer": "ブルーカーボン", "r": 43, "c": 69, "dir": "V", "length": 7}, {"num": 104, "clue": "T字の頭を持つサメ", "answer": "シュモクザメ", "r": 44, "c": 59, "dir": "V", "length": 6}, {"num": 107, "clue": "ふわふわただよう刺胞動物", "answer": "クラゲ", "r": 45, "c": 57, "dir": "V", "length": 3}, {"num": 108, "clue": "赤潮を起こすことのある植物プランクトン", "answer": "ウズベンモウソウ", "r": 45, "c": 62, "dir": "V", "length": 8}, {"num": 110, "clue": "深さとともに増す水の圧力", "answer": "スイアツ", "r": 46, "c": 43, "dir": "V", "length": 4}, {"num": 111, "clue": "五本の腕を持つ棘皮動物", "answer": "ヒトデ", "r": 46, "c": 64, "dir": "V", "length": 3}, {"num": 113, "clue": "砂から体を出す細長い魚", "answer": "チンアナゴ", "r": 47, "c": 49, "dir": "V", "length": 5}, {"num": 116, "clue": "共通祖先と全子孫からなる群", "answer": "タンケイトウ", "r": 48, "c": 41, "dir": "V", "length": 6}, {"num": 117, "clue": "ウニ・ヒトデの五放射相称の門", "answer": "キョクヒドウブツ", "r": 48, "c": 45, "dir": "V", "length": 8}, {"num": 119, "clue": "栄養のやり取りに基づく共生", "answer": "エイヨウキョウセイ", "r": 49, "c": 68, "dir": "V", "length": 9}, {"num": 120, "clue": "サンゴが共生藻を失い白くなる現象", "answer": "ハッカ", "r": 49, "c": 71, "dir": "V", "length": 3}, {"num": 121, "clue": "環境が支えうる個体数の上限", "answer": "カンキョウヨウリョウ", "r": 50, "c": 34, "dir": "V", "length": 10}, {"num": 127, "clue": "表層の炭素を深層へ運ぶしくみ", "answer": "セキタンソポンプ", "r": 51, "c": 72, "dir": "V", "length": 8}, {"num": 128, "clue": "密度が急に変わる層", "answer": "ミツドヤクソウ", "r": 52, "c": 43, "dir": "V", "length": 7}, {"num": 129, "clue": "深海生物が大型化する傾向", "answer": "ギガンティズム", "r": 52, "c": 48, "dir": "V", "length": 7}, {"num": 130, "clue": "ウニ・ヒトデの水で動く管の足", "answer": "カンソク", "r": 52, "c": 58, "dir": "V", "length": 4}, {"num": 131, "clue": "浮力を調節する気体袋", "answer": "ウキブクロ", "r": 52, "c": 64, "dir": "V", "length": 5}, {"num": 132, "clue": "砂にすむ二枚貝", "answer": "アサリ", "r": 53, "c": 30, "dir": "V", "length": 3}, {"num": 134, "clue": "宿主から一方的に利益を得る関係", "answer": "キセイ", "r": 53, "c": 37, "dir": "V", "length": 3}, {"num": 135, "clue": "大群をつくる青魚", "answer": "イワシ", "r": 53, "c": 39, "dir": "V", "length": 3}, {"num": 138, "clue": "酸素が極端に少ない中層の帯", "answer": "サンソサイショウソウ", "r": 53, "c": 74, "dir": "V", "length": 10}, {"num": 139, "clue": "群れで回遊する魚", "answer": "カツオ", "r": 53, "c": 76, "dir": "V", "length": 3}, {"num": 140, "clue": "殻を開閉して泳ぐ二枚貝", "answer": "ホタテ", "r": 54, "c": 28, "dir": "V", "length": 3}, {"num": 142, "clue": "銀色で超細長い深海魚", "answer": "リュウグウノツカイ", "r": 54, "c": 56, "dir": "V", "length": 9}, {"num": 143, "clue": "造礁サンゴがつくる地形", "answer": "サンゴショウ", "r": 55, "c": 66, "dir": "V", "length": 6}, {"num": 145, "clue": "氷上で休むひれ脚類", "answer": "アザラシ", "r": 55, "c": 78, "dir": "V", "length": 4}, {"num": 146, "clue": "適した形質が広がるしくみ", "answer": "シゼンセンタク", "r": 56, "c": 31, "dir": "V", "length": 7}, {"num": 147, "clue": "CO2増加で海水のpHが下がること", "answer": "サンセイカ", "r": 56, "c": 41, "dir": "V", "length": 5}, {"num": 148, "clue": "銅を含む青い呼吸色素", "answer": "ヘモシアニン", "r": 56, "c": 61, "dir": "V", "length": 6}, {"num": 149, "clue": "体液の塩分を一定に保つ調節", "answer": "シントウチョウセツ", "r": 57, "c": 29, "dir": "V", "length": 9}, {"num": 152, "clue": "ガラス質の殻の植物プランクトン", "answer": "ケイソウ", "r": 59, "c": 27, "dir": "V", "length": 4}, {"num": 156, "clue": "櫛板で泳ぐ有櫛動物", "answer": "クシクラゲ", "r": 60, "c": 42, "dir": "V", "length": 5}, {"num": 157, "clue": "高速で回遊する大型の魚", "answer": "マグロ", "r": 60, "c": 45, "dir": "V", "length": 3}, {"num": 158, "clue": "四つの輪が透けるクラゲ", "answer": "ミズクラゲ", "r": 60, "c": 47, "dir": "V", "length": 5}, {"num": 160, "clue": "ナメクジウオなど脊索を持つ無脊椎", "answer": "ゲンサクドウブツ", "r": 60, "c": 64, "dir": "V", "length": 8}, {"num": 163, "clue": "胸びれで滑空する魚", "answer": "トビウオ", "r": 62, "c": 73, "dir": "V", "length": 4}, {"num": 164, "clue": "群体をつくる刺胞動物", "answer": "クダクラゲ", "r": 62, "c": 76, "dir": "V", "length": 5}, {"num": 166, "clue": "棘皮動物の水で動く管の系", "answer": "カンソクケイ", "r": 63, "c": 49, "dir": "V", "length": 6}, {"num": 168, "clue": "卵と精子による生殖", "answer": "ユウセイセイショク", "r": 64, "c": 25, "dir": "V", "length": 9}, {"num": 170, "clue": "その地域だけに分布する種", "answer": "コユウシュ", "r": 64, "c": 35, "dir": "V", "length": 5}, {"num": 171, "clue": "多くの遺伝子から系統を推定する解析", "answer": "シュウソク", "r": 65, "c": 23, "dir": "V", "length": 5}, {"num": 173, "clue": "進化関係を枝で表した図", "answer": "ケイトウジュ", "r": 66, "c": 21, "dir": "V", "length": 6}, {"num": 174, "clue": "半索動物のなかま", "answer": "ギボシムシ", "r": 66, "c": 31, "dir": "V", "length": 5}, {"num": 176, "clue": "巻貝など腹足ではう綱", "answer": "フクソクルイ", "r": 67, "c": 33, "dir": "V", "length": 6}, {"num": 178, "clue": "生物と環境のまとまり", "answer": "セイタイケイ", "r": 68, "c": 19, "dir": "V", "length": 6}, {"num": 182, "clue": "深海のイカを狩る歯クジラ", "answer": "マッコウクジラ", "r": 70, "c": 28, "dir": "V", "length": 7}, {"num": 184, "clue": "深海の大型の等脚類", "answer": "ダイオウグソクムシ", "r": 71, "c": 36, "dir": "V", "length": 9}, {"num": 185, "clue": "岩がちな海底", "answer": "レキセイテイ", "r": 72, "c": 13, "dir": "V", "length": 6}, {"num": 188, "clue": "らせん殻を持つ古いタイプの頭足類", "answer": "オウムガイ", "r": 72, "c": 34, "dir": "V", "length": 5}, {"num": 190, "clue": "アンモニアを硝酸へ酸化する反応", "answer": "ショウカ", "r": 73, "c": 20, "dir": "V", "length": 4}, {"num": 191, "clue": "幼生が成体へ劇的に変わる発生", "answer": "ヘンタイハッセイ", "r": 74, "c": 31, "dir": "V", "length": 8}, {"num": 193, "clue": "毒を持ち体をふくらます魚", "answer": "フグ", "r": 75, "c": 18, "dir": "V", "length": 2}, {"num": 196, "clue": "二枚の殻を持つ軟体動物", "answer": "ニマイガイ", "r": 76, "c": 21, "dir": "V", "length": 5}, {"num": 198, "clue": "海底にしみ出すメタンの湧出域", "answer": "チカイメン", "r": 77, "c": 16, "dir": "V", "length": 5}, {"num": 201, "clue": "イカ・貝のやわらかい動物門", "answer": "ナンタイドウブツ", "r": 78, "c": 33, "dir": "V", "length": 8}, {"num": 204, "clue": "だしに使う大型の褐藻", "answer": "コンブ", "r": 79, "c": 23, "dir": "V", "length": 3}, {"num": 205, "clue": "海中の大きな水の流れ", "answer": "カイリュウ", "r": 79, "c": 25, "dir": "V", "length": 5}, {"num": 206, "clue": "死がいを無機物に戻す生物", "answer": "ブンカイシャ", "r": 80, "c": 14, "dir": "V", "length": 6}, {"num": 207, "clue": "食物連鎖の頂点のクジラ", "answer": "シャチ", "r": 81, "c": 10, "dir": "V", "length": 3}, {"num": 208, "clue": "骨を食べるホネクイハナムシの俗称", "answer": "ウィップルワーム", "r": 81, "c": 12, "dir": "V", "length": 8}, {"num": 209, "clue": "岩場のとげのある魚", "answer": "カサゴ", "r": 81, "c": 17, "dir": "V", "length": 3}, {"num": 213, "clue": "鯨骨に穴をあけ栄養を得る環形動物", "answer": "ホネクイハナムシ", "r": 85, "c": 5, "dir": "V", "length": 8}, {"num": 214, "clue": "発光基質を酸化する酵素", "answer": "ルシフェラーゼ", "r": 85, "c": 8, "dir": "V", "length": 7}, {"num": 215, "clue": "光合成が可能な深さの範囲", "answer": "ユウコウソウシンド", "r": 87, "c": 14, "dir": "V", "length": 9}, {"num": 218, "clue": "突き出る顎を持つ深海のサメ", "answer": "ミツクリザメ", "r": 91, "c": 1, "dir": "V", "length": 6}, {"num": 222, "clue": "光合成ができる表層", "answer": "ユウコウソウ", "r": 94, "c": 5, "dir": "V", "length": 6}, {"num": 223, "clue": "耳のひれでただよう深海のタコ", "answer": "メンダコ", "r": 95, "c": 9, "dir": "V", "length": 4}, {"num": 226, "clue": "銀色で細長い魚", "answer": "タチウオ", "r": 96, "c": 2, "dir": "V", "length": 4}], "keyword": "ケイトウチリガク", "keylen": 8, "bbox": [100, 100]};
+const key=(r,c)=>r+","+c;
+const cellMap=new Map();DATA.cells.forEach(c=>cellMap.set(key(c.r,c.c),c));
+const keyCells=DATA.cells.filter(c=>c.key).sort((a,b)=>a.key-b.key);
+function cellsOf(e){const dr=e.dir==="H"?0:1,dc=e.dir==="H"?1:0,o=[];for(let i=0;i<e.length;i++)o.push([e.r+dr*i,e.c+dc*i]);return o;}
+const entries=[...DATA.across.map(e=>({...e})),...DATA.down.map(e=>({...e}))];
+entries.forEach(e=>e.path=cellsOf(e));
+const state={values:new Map(),sel:null,dir:"H",locked:new Set(),lastCommitted:null};
+const isTouch=window.matchMedia("(pointer:coarse)").matches||("ontouchstart"in window);
+
+const gridEl=document.getElementById("grid");
+const entryEl=document.getElementById("entry");
+const scrollEl=document.getElementById("scroll");
+
+function buildGrid(){
+  const frag=document.createDocumentFragment();
+  for(let r=0;r<DATA.rows;r++)for(let c=0;c<DATA.cols;c++){
+    const cd=cellMap.get(key(r,c));const div=document.createElement("div");
+    if(!cd){div.className="cell block";frag.appendChild(div);continue;}
+    div.className="cell fill";div.dataset.r=r;div.dataset.c=c;if(cd.key)div.dataset.key=cd.key;
+    if(cd.num){const n=document.createElement("span");n.className="num";n.textContent=cd.num;div.appendChild(n);}
+    const kb=document.createElement("span");kb.className="kbadge";div.appendChild(kb);
+    const l=document.createElement("span");l.className="letter";div.appendChild(l);
+    div.addEventListener("click",()=>onCellClick(r,c));
+    frag.appendChild(div);
+  }
+  gridEl.appendChild(frag);
+}
+function cellDiv(r,c){return gridEl.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]');}
+function wordAt(r,c,dir){return entries.find(e=>e.dir===dir&&e.path.some(([pr,pc])=>pr===r&&pc===c));}
+function hasBoth(r,c){return{h:entries.find(e=>e.dir==="H"&&e.path.some(([pr,pc])=>pr===r&&pc===c)),v:entries.find(e=>e.dir==="V"&&e.path.some(([pr,pc])=>pr===r&&pc===c))};}
+
+function onCellClick(r,c){
+  const {h,v}=hasBoth(r,c);
+  if(state.sel&&state.sel[0]===r&&state.sel[1]===c){if(h&&v)state.dir=state.dir==="H"?"V":"H";}
+  else{if(!h&&v)state.dir="V";if(!v&&h)state.dir="H";}
+  state.sel=[r,c];refresh();scrollSel();
+  keepFocus();
+}
+function scrollSel(){if(!state.sel)return;const d=cellDiv(...state.sel);if(d)d.scrollIntoView({block:"nearest",inline:"nearest"});}
+function focusEntry(){if(!state.sel)return;const d=cellDiv(...state.sel);if(!d)return;
+  entryEl.style.pointerEvents="auto";entryEl.style.left=d.offsetLeft+"px";entryEl.style.top=d.offsetTop+"px";entryEl.value="";
+  setTimeout(()=>entryEl.focus({preventScroll:true}),0);}
+const CIRC=n=>String.fromCodePoint(0x245F+n);
+function refresh(){
+  document.querySelectorAll(".cell.fill").forEach(d=>{
+    d.classList.remove("inword","sel","correct","wrong");
+    const r=+d.dataset.r,c=+d.dataset.c,k=key(r,c);
+    const v=state.values.get(k)||"";
+    d.querySelector(".letter").textContent=v;
+    if(d.dataset.key){
+      const ok=normEq(v,cellMap.get(k).ch);
+      d.classList.toggle("key",!!ok);
+      d.querySelector(".kbadge").textContent=ok?CIRC(+d.dataset.key):"";
+    }
+    if(state.locked.has(k))d.classList.add("correct");
+  });
+  if(state.sel){const w=wordAt(state.sel[0],state.sel[1],state.dir);
+    if(w)w.path.forEach(([r,c])=>{const e=cellDiv(r,c);if(e)e.classList.add("inword");});
+    const sd=cellDiv(...state.sel);if(sd)sd.classList.add("sel");highlightClue(w);}
+  renderSlots();markSolved();updateProgress();
+}
+function updateProgress(){let f=0;const t=DATA.cells.length;DATA.cells.forEach(cd=>{if(state.values.get(key(cd.r,cd.c)))f++;});
+  const pc=t?Math.round(f/t*100):0;const fill=document.getElementById("pfill");if(fill)fill.style.width=pc+"%";
+  const el=document.getElementById("pct");if(el)el.textContent="回答 "+f+" / "+t+"（"+pc+"%）";}
+function setCurClue(w){const el=document.getElementById("curclue");if(!el)return;
+  if(!w){el.innerHTML='<span class="cdir">ヨコ</span><span class="ctxt">マスをタップして始めよう</span>';return;}
+  const dir=w.dir==="H"?"ヨコ":"タテ";
+  el.innerHTML='<span class="cdir">'+dir+w.num+'</span><span class="ctxt">'+w.clue+'（'+w.length+'）</span>';}
+function highlightClue(w){document.querySelectorAll(".cluelist li").forEach(li=>li.classList.remove("activeclue"));
+  setCurClue(w);
+  if(w){const li=document.querySelector('li[data-dir="'+w.dir+'"][data-num="'+w.num+'"]');if(li){li.classList.add("activeclue");li.scrollIntoView({block:"nearest"});}}}
+
+/* ---- input core ---- */
+function hiraToKata(s){let o="";for(const ch of s){const cp=ch.codePointAt(0);o+=(cp>=0x3041&&cp<=0x3096)?String.fromCodePoint(cp+0x60):ch;}return o;}
+function isKana(ch){const cp=ch.codePointAt(0);return cp>=0x30A0&&cp<=0x30FF;}
+/* tolerant compare: small<->large, dakuten/handakuten<->base (ツ=ッ, タ=ダ ...) */
+const SMALL={'ァ':'ア','ィ':'イ','ゥ':'ウ','ェ':'エ','ォ':'オ','ッ':'ツ','ャ':'ヤ','ュ':'ユ','ョ':'ヨ','ヮ':'ワ'};
+const DAKU={'ガ':'カ','ギ':'キ','グ':'ク','ゲ':'ケ','ゴ':'コ','ザ':'サ','ジ':'シ','ズ':'ス','ゼ':'セ','ゾ':'ソ','ダ':'タ','ヂ':'チ','ヅ':'ツ','デ':'テ','ド':'ト','バ':'ハ','ビ':'ヒ','ブ':'フ','ベ':'ヘ','ボ':'ホ','パ':'ハ','ピ':'ヒ','プ':'フ','ペ':'ヘ','ポ':'ホ','ヴ':'ウ'};
+function norm(ch){if(!ch)return ch;ch=SMALL[ch]||ch;ch=DAKU[ch]||ch;return ch;}
+function normEq(a,b){return !!a&&!!b&&norm(a)===norm(b);}
+function nativeKb(){return isTouch&&!document.getElementById('kbWin').classList.contains('show');}
+function keepFocus(){if(!isTouch||nativeKb())focusEntry();}
+function commitChar(ch){if(!state.sel)return;const k=key(...state.sel);
+  if(state.locked.has(k)){advance();return;}
+  state.values.set(k,ch);state.lastCommitted=[...state.sel];refresh();save();advance();}
+function advance(){if(!state.sel)return;const w=wordAt(state.sel[0],state.sel[1],state.dir);if(!w)return;
+  const i=w.path.findIndex(([r,c])=>r===state.sel[0]&&c===state.sel[1]);
+  if(i+1<w.path.length){state.sel=w.path[i+1];refresh();scrollSel();keepFocus();return;}
+  refresh();keepFocus();}
+function backspace(){if(!state.sel)return;const k=key(...state.sel);
+  if(state.values.get(k)){state.values.delete(k);state.locked.delete(k);refresh();save();keepFocus();return;}
+  const w=wordAt(state.sel[0],state.sel[1],state.dir);if(!w)return;
+  const i=w.path.findIndex(([r,c])=>r===state.sel[0]&&c===state.sel[1]);
+  if(i-1>=0){state.sel=w.path[i-1];state.values.delete(key(...state.sel));state.locked.delete(key(...state.sel));refresh();save();scrollSel();keepFocus();}}
+
+/* dakuten / small cycle */
+const CYCLE={'ア':'ァ','ァ':'ア','イ':'ィ','ィ':'イ','ウ':'ヴ','ヴ':'ゥ','ゥ':'ウ','エ':'ェ','ェ':'エ','オ':'ォ','ォ':'オ',
+'カ':'ガ','ガ':'カ','キ':'ギ','ギ':'キ','ク':'グ','グ':'ク','ケ':'ゲ','ゲ':'ケ','コ':'ゴ','ゴ':'コ',
+'サ':'ザ','ザ':'サ','シ':'ジ','ジ':'シ','ス':'ズ','ズ':'ス','セ':'ゼ','ゼ':'セ','ソ':'ゾ','ゾ':'ソ',
+'タ':'ダ','ダ':'タ','チ':'ヂ','ヂ':'チ','ツ':'ッ','ッ':'ヅ','ヅ':'ツ','テ':'デ','デ':'テ','ト':'ド','ド':'ト',
+'ハ':'バ','バ':'パ','パ':'ハ','ヒ':'ビ','ビ':'ピ','ピ':'ヒ','フ':'ブ','ブ':'プ','プ':'フ','ヘ':'ベ','ベ':'ペ','ペ':'ヘ','ホ':'ボ','ボ':'ポ','ポ':'ホ',
+'ヤ':'ャ','ャ':'ヤ','ユ':'ュ','ュ':'ユ','ヨ':'ョ','ョ':'ヨ','ワ':'ヮ','ヮ':'ワ'};
+function applyModifier(){const lc=state.lastCommitted;if(!lc)return;const k=key(...lc);const cur=state.values.get(k);if(!cur)return;const nx=CYCLE[cur];if(nx){state.values.set(k,nx);refresh();}}
+
+/* physical / native keyboard: live romaji -> katakana (no IME / Enter needed) */
+let composing=false, justComposed=false;
+const ROMA={
+ "a":"ア","i":"イ","u":"ウ","e":"エ","o":"オ",
+ "ka":"カ","ki":"キ","ku":"ク","ke":"ケ","ko":"コ","ca":"カ","cu":"ク","co":"コ",
+ "kya":"キャ","kyu":"キュ","kyo":"キョ","kye":"キェ",
+ "ga":"ガ","gi":"ギ","gu":"グ","ge":"ゲ","go":"ゴ","gya":"ギャ","gyu":"ギュ","gyo":"ギョ",
+ "sa":"サ","si":"シ","shi":"シ","su":"ス","se":"セ","so":"ソ","sha":"シャ","sya":"シャ","shu":"シュ","syu":"シュ","sho":"ショ","syo":"ショ","she":"シェ",
+ "za":"ザ","zi":"ジ","ji":"ジ","zu":"ズ","ze":"ゼ","zo":"ゾ","ja":"ジャ","jya":"ジャ","ju":"ジュ","jyu":"ジュ","jo":"ジョ","jyo":"ジョ","je":"ジェ",
+ "ta":"タ","ti":"チ","chi":"チ","tu":"ツ","tsu":"ツ","te":"テ","to":"ト","cha":"チャ","cya":"チャ","chu":"チュ","cyu":"チュ","cho":"チョ","cyo":"チョ","che":"チェ","tsa":"ツァ","tsi":"ツィ","tse":"ツェ","tso":"ツォ","tha":"テャ","thi":"ティ","thu":"テュ",
+ "da":"ダ","di":"ヂ","du":"ヅ","de":"デ","do":"ド","dya":"ヂャ","dyu":"ヂュ","dyo":"ヂョ","dha":"デャ","dhi":"ディ","dhu":"デュ",
+ "na":"ナ","ni":"ニ","nu":"ヌ","ne":"ネ","no":"ノ","nya":"ニャ","nyu":"ニュ","nyo":"ニョ","nn":"ン","n":"ン",
+ "ha":"ハ","hi":"ヒ","hu":"フ","fu":"フ","he":"ヘ","ho":"ホ","hya":"ヒャ","hyu":"ヒュ","hyo":"ヒョ","fa":"ファ","fi":"フィ","fe":"フェ","fo":"フォ","fya":"フャ","fyu":"フュ","fyo":"フョ",
+ "ba":"バ","bi":"ビ","bu":"ブ","be":"ベ","bo":"ボ","bya":"ビャ","byu":"ビュ","byo":"ビョ",
+ "pa":"パ","pi":"ピ","pu":"プ","pe":"ペ","po":"ポ","pya":"ピャ","pyu":"ピュ","pyo":"ピョ",
+ "ma":"マ","mi":"ミ","mu":"ム","me":"メ","mo":"モ","mya":"ミャ","myu":"ミュ","myo":"ミョ",
+ "ya":"ヤ","yu":"ユ","yo":"ヨ",
+ "ra":"ラ","ri":"リ","ru":"ル","re":"レ","ro":"ロ","rya":"リャ","ryu":"リュ","ryo":"リョ","la":"ラ","li":"リ","lu":"ル","le":"レ","lo":"ロ",
+ "wa":"ワ","wo":"ヲ","wi":"ウィ","we":"ウェ","wu":"ウ",
+ "va":"ヴァ","vi":"ヴィ","vu":"ヴ","ve":"ヴェ","vo":"ヴォ",
+ "xa":"ァ","xi":"ィ","xu":"ゥ","xe":"ェ","xo":"ォ","xtu":"ッ","xtsu":"ッ","ltu":"ッ","xya":"ャ","xyu":"ュ","xyo":"ョ","xwa":"ヮ",
+ "-":"ー","ー":"ー"
+};
+const ROMA_KEYS=Object.keys(ROMA);
+function romaToKana(buf){
+  const out=[];let s=buf;let guard=0;
+  while(s.length&&guard++<64){
+    const c0=s[0];
+    if(c0>='\u3041'&&c0<='\u3096'){out.push(hiraToKata(c0));s=s.slice(1);continue;}      // hiragana passthrough
+    if((c0>='\u30A1'&&c0<='\u30FA')||c0==='ー'){out.push(c0);s=s.slice(1);continue;}        // katakana passthrough
+    const lc=c0.toLowerCase();
+    if(s.length>=2&&lc===s[1].toLowerCase()&&"kstpcghjrbfmdz".includes(lc)&&lc!=='n'){out.push("ッ");s=s.slice(1);continue;} // double consonant
+    if(lc==='n'&&s.length>=2){const n1=s[1].toLowerCase();if(n1!=='n'&&n1!=='y'&&!"aiueo".includes(n1)){out.push("ン");s=s.slice(1);continue;}}
+    let matched=null,ml=0;
+    for(let L=Math.min(4,s.length);L>=1;L--){const seg=s.slice(0,L).toLowerCase();if(ROMA[seg]){matched=ROMA[seg];ml=L;break;}}
+    if(matched){const seg=s.slice(0,ml).toLowerCase();
+      if(seg==='n'&&ml===s.length)break;                 // lone n: wait for next key
+      for(const ch of matched)out.push(ch);s=s.slice(ml);continue;}
+    const low=s.toLowerCase();
+    if(ROMA_KEYS.some(k=>k.startsWith(low)))break;        // incomplete romaji: wait
+    s=s.slice(1);                                         // drop unknown char
+  }
+  return {kana:out,rest:s};
+}
+function handleBuffer(){const res=romaToKana(entryEl.value);for(const ch of res.kana)commitChar(ch);entryEl.value=res.rest;}
+function flushN(){if(entryEl.value.toLowerCase()==='n'){entryEl.value="";commitChar("ン");}}
+function showIme(){if(window.__imeHidden)return;const w=document.getElementById('imeWarn');if(w)w.classList.add('show');}
+function hideIme(){const w=document.getElementById('imeWarn');if(w)w.classList.remove('show');}
+entryEl.addEventListener("compositionstart",()=>{composing=true;showIme();});
+entryEl.addEventListener("compositionend",e=>{composing=false;justComposed=true;
+  const txt=hiraToKata(e.target.value);for(const ch of txt){if(isKana(ch))commitChar(ch);}
+  e.target.value="";setTimeout(()=>{justComposed=false;},0);});
+entryEl.addEventListener("input",e=>{if(composing||e.isComposing)return;if(justComposed){justComposed=false;entryEl.value="";return;}hideIme();handleBuffer();});
+entryEl.addEventListener("keydown",e=>{
+  if(e.isComposing||e.keyCode===229||e.key==="Process"){showIme();return;}
+  if(composing)return;
+  if(/^[a-z]$/i.test(e.key))hideIme();
+  if(e.key==="Backspace"){if(entryEl.value.length)return;e.preventDefault();backspace();}
+  else if(e.key==="Enter"||e.key===" "){e.preventDefault();flushN();}
+  else if(e.key.startsWith("Arrow")){e.preventDefault();flushN();arrowMove(e.key);}});
+function arrowMove(kk){if(!state.sel)return;let[r,c]=state.sel;const m={ArrowRight:[0,1],ArrowLeft:[0,-1],ArrowUp:[-1,0],ArrowDown:[1,0]}[kk];
+  for(let i=0;i<DATA.cols;i++){r+=m[0];c+=m[1];if(r<0||c<0||r>=DATA.rows||c>=DATA.cols)return;if(cellMap.get(key(r,c))){onCellClick(r,c);return;}}}
+/* ---- save / resume ---- */
+const SAVEKEY="umicw:g2:v2";
+let saveTimer=null;
+function save(){try{localStorage.setItem(SAVEKEY,JSON.stringify([...state.values]));}catch(e){}
+  const el=document.getElementById("saveState");if(el){el.textContent="✓ 保存しました";el.classList.add("flash");clearTimeout(saveTimer);saveTimer=setTimeout(()=>{el.textContent="じどう保存";el.classList.remove("flash");},1200);}}
+function load(){try{const r=localStorage.getItem(SAVEKEY);if(r)JSON.parse(r).forEach(([k,v])=>state.values.set(k,v));}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVEKEY);}catch(e){}}
+
+/* ---------- gojuon keyboard ---------- */
+const MAIN=["ア","イ","ウ","エ","オ","カ","キ","ク","ケ","コ","サ","シ","ス","セ","ソ","タ","チ","ツ","テ","ト","ナ","ニ","ヌ","ネ","ノ","ハ","ヒ","フ","ヘ","ホ","マ","ミ","ム","メ","モ","ヤ","","ユ","","ヨ","ラ","リ","ル","レ","ロ","ワ","","ヲ","","ン"];
+const EXTRA=["ガ","ギ","グ","ゲ","ゴ","ザ","ジ","ズ","ゼ","ゾ","ダ","ヂ","ヅ","デ","ド","バ","ビ","ブ","ベ","ボ","パ","ピ","プ","ペ","ポ","ヴ","ッ","ャ","ュ","ョ","ー","ヮ"];
+function buildGoju(){
+  const m=document.getElementById("kb-main");
+  MAIN.forEach(ch=>{const b=document.createElement("button");if(ch===""){b.className="key ghost";b.disabled=true;}else{b.className="key";b.textContent=ch;b.addEventListener("click",()=>commitChar(ch));}m.appendChild(b);});
+  const x=document.getElementById("kb-extra");
+  EXTRA.forEach(ch=>{const b=document.createElement("button");b.className="key";b.textContent=ch;b.addEventListener("click",()=>commitChar(ch));x.appendChild(b);});
+  const del=document.createElement("button");del.className="key wide act";del.textContent="けす";del.addEventListener("click",backspace);x.appendChild(del);
+  const nx=document.createElement("button");nx.className="key wide";nx.textContent="つぎ→";nx.addEventListener("click",()=>{if(state.sel)advance();});x.appendChild(nx);
+}
+
+/* ---------- flick keyboard ---------- */
+const FLICK={
+ "ア":{c:"ア",l:"イ",u:"ウ",r:"エ",d:"オ"},
+ "カ":{c:"カ",l:"キ",u:"ク",r:"ケ",d:"コ"},
+ "サ":{c:"サ",l:"シ",u:"ス",r:"セ",d:"ソ"},
+ "タ":{c:"タ",l:"チ",u:"ツ",r:"テ",d:"ト"},
+ "ナ":{c:"ナ",l:"ニ",u:"ヌ",r:"ネ",d:"ノ"},
+ "ハ":{c:"ハ",l:"ヒ",u:"フ",r:"ヘ",d:"ホ"},
+ "マ":{c:"マ",l:"ミ",u:"ム",r:"メ",d:"モ"},
+ "ヤ":{c:"ヤ",u:"ユ",d:"ヨ"},
+ "ラ":{c:"ラ",l:"リ",u:"ル",r:"レ",d:"ロ"},
+ "ワ":{c:"ワ",l:"ヲ",u:"ン",d:"ー"}
+};
+const FORDER=["ア","カ","サ","タ","ナ","ハ","マ","ヤ","ラ"];
+function buildFlick(){
+  const f=document.getElementById("flick");
+  FORDER.forEach(g=>{
+    const k=document.createElement("div");k.className="fkey";k.dataset.g=g;
+    const m=FLICK[g];const others=[m.l,m.u,m.r,m.d].filter(Boolean).join(" ");
+    k.innerHTML=g+'<span class="sub">'+others+'</span>';
+    attachFlick(k);f.appendChild(k);
+  });
+  // 4th row: modifier, ワ, ー
+  const mod=document.createElement("div");mod.className="fkey func";mod.dataset.g="mod";mod.innerHTML='小゛゜';
+  mod.addEventListener("click",applyModifier);
+  const wa=document.createElement("div");wa.className="fkey";wa.dataset.g="ワ";
+  wa.innerHTML='ワ<span class="sub">ヲ ン ー</span>';attachFlick(wa);
+  const cho=document.createElement("div");cho.className="fkey func";cho.dataset.g="cho";cho.innerHTML='ー';
+  cho.addEventListener("click",()=>commitChar("ー"));
+  f.appendChild(mod);f.appendChild(wa);f.appendChild(cho);
+  // functions row
+  const fns=document.getElementById("flickFns");
+  const del=document.createElement("div");del.className="fkey func";del.textContent="けす";del.addEventListener("click",backspace);
+  const nx=document.createElement("div");nx.className="fkey func";nx.textContent="つぎ →";nx.addEventListener("click",()=>{if(state.sel)advance();});
+  fns.appendChild(del);fns.appendChild(nx);
+}
+const guide=document.getElementById("guide");
+const gpads={c:guide.querySelector(".gpad.c"),u:guide.querySelector(".gpad.u"),d:guide.querySelector(".gpad.d"),l:guide.querySelector(".gpad.l"),r:guide.querySelector(".gpad.r")};
+let flickActive=null;
+function attachFlick(el){
+  el.addEventListener("pointerdown",e=>{
+    e.preventDefault();const m=FLICK[el.dataset.g];if(!m)return;
+    el.classList.add("pressing");el.setPointerCapture(e.pointerId);
+    flickActive={el,m,sx:e.clientX,sy:e.clientY,dir:"c"};
+    showGuide(el,m);
+  });
+  el.addEventListener("pointermove",e=>{if(!flickActive||flickActive.el!==el)return;updateFlick(e.clientX,e.clientY);});
+  el.addEventListener("pointerup",e=>{if(!flickActive||flickActive.el!==el)return;
+    const ch=flickActive.m[flickActive.dir];el.classList.remove("pressing");hideGuide();
+    const fa=flickActive;flickActive=null;if(ch)commitChar(ch);});
+  el.addEventListener("pointercancel",()=>{el.classList.remove("pressing");hideGuide();flickActive=null;});
+}
+function dirOf(dx,dy){const TH=22;if(Math.hypot(dx,dy)<TH)return"c";if(Math.abs(dx)>Math.abs(dy))return dx<0?"l":"r";return dy<0?"u":"d";}
+function updateFlick(x,y){const dir=dirOf(x-flickActive.sx,y-flickActive.sy);flickActive.dir=dir;
+  for(const k in gpads)gpads[k].classList.toggle("active",k===dir);}
+function showGuide(el,m){
+  const rc=el.getBoundingClientRect();
+  guide.style.left=(rc.left+rc.width/2-75)+"px";guide.style.top=(rc.top+rc.height/2-75)+"px";
+  for(const k of ["c","u","d","l","r"]){const ch=m[k];gpads[k].textContent=ch||"";gpads[k].classList.toggle("empty",!ch);gpads[k].classList.toggle("active",k==="c");}
+  guide.classList.add("show");
+}
+function hideGuide(){guide.classList.remove("show");}
+
+/* keyboard mode toggle */
+function setMode(mode){
+  document.getElementById("flickWrap").style.display=mode==="flick"?"":"none";
+  document.getElementById("gojuWrap").style.display=mode==="goju"?"":"none";
+  document.getElementById("mode-flick").classList.toggle("act",mode==="flick");
+  document.getElementById("mode-goju").classList.toggle("act",mode==="goju");
+}
+document.getElementById("mode-flick").addEventListener("click",()=>setMode("flick"));
+document.getElementById("mode-goju").addEventListener("click",()=>setMode("goju"));
+
+/* ---------- clues ---------- */
+function buildClues(){
+  const a=document.getElementById("across"),d=document.getElementById("down");
+  const mk=e=>{const li=document.createElement("li");li.dataset.dir=e.dir;li.dataset.num=e.num;li.dataset.txt=e.clue+e.answer;
+    li.innerHTML='<span class="cnum">'+e.num+'</span><span>'+e.clue+'（'+e.length+'）</span>';
+    li.addEventListener("click",()=>{state.dir=e.dir;onCellClick(e.r,e.c);});return li;};
+  DATA.across.forEach(e=>a.appendChild(mk(e)));DATA.down.forEach(e=>d.appendChild(mk(e)));
+}
+function entrySolved(e){return e.path.every(([r,c])=>normEq(state.values.get(key(r,c)),cellMap.get(key(r,c)).ch));}
+function markSolved(){entries.forEach(e=>{const li=document.querySelector('li[data-dir="'+e.dir+'"][data-num="'+e.num+'"]');if(li)li.classList.toggle("solved",entrySolved(e));});}
+document.getElementById("clueFilter").addEventListener("input",e=>{const q=e.target.value.trim();
+  document.querySelectorAll(".cluelist li").forEach(li=>{li.style.display=(!q||li.dataset.txt.includes(q))?"":"none";});});
+
+/* ---------- slots ---------- */
+function buildSlots(){const s=document.getElementById("slots");keyCells.forEach(c=>{const d=document.createElement("div");d.className="slot";d.dataset.k=c.key;d.innerHTML='<span class="n">'+c.key+'</span><span class="v"></span>';s.appendChild(d);});}
+function renderSlots(){keyCells.forEach(c=>{const slot=document.querySelector('.slot[data-k="'+c.key+'"]');const v=state.values.get(key(c.r,c.c))||"";const ok=normEq(v,c.ch);slot.querySelector(".v").textContent=ok?v:"";slot.classList.toggle("done",!!ok);});}
+
+/* ---------- check / win ---------- */
+document.getElementById("check").addEventListener("click",()=>{
+  let wrong=0,filled=0,total=DATA.cells.length;
+  DATA.cells.forEach(cd=>{const k=key(cd.r,cd.c),v=state.values.get(k),d=cellDiv(cd.r,cd.c);d.classList.remove("wrong");
+    if(v)filled++;if(normEq(v,cd.ch))state.locked.add(k);else if(v&&!normEq(v,cd.ch)){d.classList.add("wrong");wrong++;}});
+  refresh();const msg=document.getElementById("msg");
+  if(filled<total){msg.textContent="まだ "+(total-filled)+" マス のこっています。";msg.style.color="var(--sea)";}
+  else if(wrong===0)win();
+  else{msg.textContent="おしい！ "+wrong+" マス ちがうようです。赤いマスを見直そう。";msg.style.color="var(--wrong)";}
+});
+function win(){document.getElementById("msg").textContent="";const ov=document.getElementById("overlay");ov.classList.add("show");
+  try{localStorage.setItem("umicw:done:g2","1");}catch(e){}
+  const bb=document.getElementById("bubbles");bb.innerHTML="";for(let i=0;i<18;i++){const s=document.createElement("span");const sz=8+Math.random()*28;s.style.width=s.style.height=sz+"px";s.style.left=Math.random()*100+"%";s.style.animationDuration=(3+Math.random()*3)+"s";s.style.animationDelay=(Math.random()*2)+"s";bb.appendChild(s);}}
+let staffOn=false, staffSnap=null;
+document.getElementById("staff").addEventListener("click",e=>{staffOn=!staffOn;
+  if(staffOn){staffSnap=new Map(state.values);DATA.cells.forEach(cd=>{state.values.set(key(cd.r,cd.c),cd.ch);});e.target.textContent="こたえを隠す";}
+  else{state.values=staffSnap||new Map();staffSnap=null;e.target.textContent="こたえを見る";document.getElementById("msg").textContent="";}refresh();});
+function resetAll(){state.values.clear();state.locked.clear();state.sel=null;state.lastCommitted=null;staffOn=false;staffSnap=null;document.getElementById("staff").textContent="こたえを見る";document.getElementById("msg").textContent="";document.querySelectorAll(".cell.fill").forEach(d=>d.classList.remove("wrong","correct","inword","sel","key"));clearSave();refresh();}
+document.getElementById("reset").addEventListener("click",resetAll);
+document.getElementById("again").addEventListener("click",()=>{document.getElementById("overlay").classList.remove("show");resetAll();});
+
+/* ---------- floating windows ---------- */
+function makeDraggable(win,bar){
+  let drag=null;
+  bar.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;
+    const r=win.getBoundingClientRect();drag={dx:e.clientX-r.left,dy:e.clientY-r.top};
+    win.style.left=r.left+"px";win.style.top=r.top+"px";win.style.right="auto";win.style.bottom="auto";
+    bar.setPointerCapture(e.pointerId);});
+  bar.addEventListener("pointermove",e=>{if(!drag)return;
+    let x=e.clientX-drag.dx,y=e.clientY-drag.dy;
+    x=Math.max(4,Math.min(window.innerWidth-60,x));y=Math.max(4,Math.min(window.innerHeight-40,y));
+    win.style.left=x+"px";win.style.top=y+"px";});
+  bar.addEventListener("pointerup",()=>{drag=null;});
+  bar.addEventListener("pointercancel",()=>{drag=null;});
+}
+const cluesWin=document.getElementById("cluesWin"),kbWin=document.getElementById("kbWin");
+makeDraggable(cluesWin,document.getElementById("cluesBar"));
+makeDraggable(kbWin,document.getElementById("kbBar"));
+let zTop=70;function raise(w){zTop++;w.style.zIndex=zTop;}
+cluesWin.addEventListener("pointerdown",()=>raise(cluesWin));
+kbWin.addEventListener("pointerdown",()=>raise(kbWin));
+/* long-press the clue window to make it translucent (and back) */
+(function(){let t=null;const cancel=()=>{if(t){clearTimeout(t);t=null;}};
+  cluesWin.addEventListener("pointerdown",()=>{cancel();t=setTimeout(()=>{cluesWin.classList.toggle("trans");},480);});
+  cluesWin.addEventListener("pointerup",cancel);cluesWin.addEventListener("pointermove",cancel);cluesWin.addEventListener("pointercancel",cancel);})();
+function toggleWin(win,btn){const show=!win.classList.contains("show");win.classList.toggle("show",show);if(btn)btn.classList.toggle("on",show);}
+document.getElementById("t-clues").addEventListener("click",e=>toggleWin(cluesWin,e.currentTarget));
+document.getElementById("t-kb").addEventListener("click",e=>{toggleWin(kbWin,e.currentTarget);
+  if(isTouch){ if(kbWin.classList.contains("show"))entryEl.blur(); else keepFocus(); }});
+document.getElementById("cluesClose").addEventListener("click",()=>toggleWin(cluesWin,document.getElementById("t-clues")));
+document.getElementById("kbClose").addEventListener("click",()=>toggleWin(kbWin,document.getElementById("t-kb")));
+document.getElementById("cluesMin").addEventListener("click",()=>cluesWin.classList.toggle("min"));
+document.getElementById("kbMin").addEventListener("click",()=>kbWin.classList.toggle("min"));
+
+/* resizable windows (drag the bottom-right grip) */
+function makeResizable(win,handle,minW,minH){
+  let rs=null;
+  handle.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();
+    const r=win.getBoundingClientRect();rs={x:e.clientX,y:e.clientY,w:r.width,h:r.height};
+    win.classList.remove("min");win.style.width=r.width+"px";win.style.height=r.height+"px";
+    handle.setPointerCapture(e.pointerId);});
+  handle.addEventListener("pointermove",e=>{if(!rs)return;
+    let w=rs.w+(e.clientX-rs.x),h=rs.h+(e.clientY-rs.y);
+    w=Math.max(minW,Math.min(window.innerWidth*0.98,w));h=Math.max(minH,Math.min(window.innerHeight*0.95,h));
+    win.style.width=w+"px";win.style.height=h+"px";});
+  const end=()=>{rs=null;};handle.addEventListener("pointerup",end);handle.addEventListener("pointercancel",end);
+}
+makeResizable(cluesWin,document.getElementById("cluesResize"),220,140);
+makeResizable(kbWin,document.getElementById("kbResize"),240,140);
+
+/* IME warning close */
+document.getElementById("imeClose").addEventListener("click",()=>{window.__imeHidden=true;hideIme();});
+
+/* ---------- grid zoom ---------- */
+let cellPx=0, baseCell=20;
+function curCellPx(){const c=document.querySelector(".cell");return c?c.getBoundingClientRect().width:baseCell;}
+function applyZoom(px){cellPx=Math.max(12,Math.min(70,px));document.documentElement.style.setProperty("--cell",cellPx+"px");
+  document.getElementById("zoomLbl").textContent=Math.round(cellPx/baseCell*100)+"%";}
+function zoomReset(){cellPx=0;document.documentElement.style.removeProperty("--cell");document.getElementById("zoomLbl").textContent="100%";}
+document.getElementById("zoomIn").addEventListener("click",()=>applyZoom((cellPx||curCellPx())+4));
+document.getElementById("zoomOut").addEventListener("click",()=>applyZoom((cellPx||curCellPx())-4));
+document.getElementById("zoomLbl").addEventListener("click",zoomReset);
+scrollEl.addEventListener("wheel",e=>{if(e.ctrlKey){e.preventDefault();applyZoom((cellPx||curCellPx())+(e.deltaY<0?3:-3));}},{passive:false});
+/* pinch zoom */
+const tdist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+let pinch=null;
+scrollEl.addEventListener("touchstart",e=>{if(e.touches.length===2){pinch={d:tdist(e.touches),c:cellPx||curCellPx()};}},{passive:true});
+scrollEl.addEventListener("touchmove",e=>{if(pinch&&e.touches.length===2){e.preventDefault();applyZoom(pinch.c*tdist(e.touches)/pinch.d);}},{passive:false});
+scrollEl.addEventListener("touchend",e=>{if(e.touches.length<2)pinch=null;});
+
+/* place windows for mobile */
+function placeWindows(){
+  if(window.innerWidth<760){
+    kbWin.style.left="2vw";kbWin.style.right="2vw";kbWin.style.width="96vw";kbWin.style.bottom="6px";kbWin.style.top="auto";
+    cluesWin.style.left="2vw";cluesWin.style.right="auto";cluesWin.style.width="96vw";cluesWin.style.top="92px";cluesWin.style.height="36vh";
+  }
+}
+
+/* ---------- init ---------- */
+buildGrid();buildClues();buildSlots();buildGoju();buildFlick();
+load();
+setMode("goju");
+placeWindows();
+/* 問題ウィンドウは初期は閉じる（バーがすっきり） */
+cluesWin.classList.remove("show");document.getElementById("t-clues").classList.remove("on");
+/* キーボードウィンドウ：小学生・中学生編のみ初期表示（画面内50音）。それ以外は端末/物理キーボード */
+const KB_OPEN=(0===1);
+if(KB_OPEN){kbWin.classList.add("show");document.getElementById("t-kb").classList.add("on");}
+else{kbWin.classList.remove("show");document.getElementById("t-kb").classList.remove("on");}
+state.sel=[DATA.across[0].r,DATA.across[0].c];state.dir="H";
+refresh();scrollSel();
+baseCell=curCellPx();
+</script>
+</body>
+</html>
